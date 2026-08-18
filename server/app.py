@@ -25,7 +25,9 @@ PORT = int(os.getenv("PORT", "4173"))
 
 # Cấu hình Flask nhận thư mục templates và static từ thư mục client
 app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path="")
-CORS(app)
+
+# Cấu hình CORS cho phép Vercel gọi API sang Render
+CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(cafes_bp)

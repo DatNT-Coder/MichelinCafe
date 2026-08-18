@@ -423,55 +423,6 @@ async function updateHeaderWallet() {
 
 // KHỞI CHẠY HỆ THỐNG
 async function init() {
-  // Thêm đoạn này vào đầu hoặc trong hàm init() của file app.js
-function checkAuthAndToggleView() {
-    const token = localStorage.getItem('cafelink-token');
-    const loginContainer = document.getElementById('loginViewContainer');
-    const appContainer = document.getElementById('appViewContainer');
-
-    if (!token) {
-        // Chưa đăng nhập -> Hiện màn hình đăng nhập, ẩn khung quản trị
-        if (loginContainer) loginContainer.style.display = 'block';
-        if (appContainer) appContainer.style.display = 'none';
-        document.body.className = 'auth-mode';
-        return false;
-    } else {
-        // Đã đăng nhập -> Hiện khung quản trị, ẩn màn hình đăng nhập
-        if (loginContainer) loginContainer.style.display = 'none';
-        if (appContainer) appContainer.style.display = 'block';
-        document.body.className = '';
-        return true;
-    }
-}
-
-// Gọi kiểm tra ngay khi load file app.js
-if (!checkAuthAndToggleView()) {
-    // Nếu chưa đăng nhập thì lắng nghe submit form login trực tiếp tại đây
-    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        try {
-            const res = await fetch('https://michelinkafe.onrender.com/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Lỗi đăng nhập');
-            
-            if (data.accessToken) {
-                localStorage.setItem('cafelink-token', data.accessToken);
-                localStorage.setItem('cafelink-user', JSON.stringify(data.user));
-                localStorage.setItem('cafelink-role', data.user.role);
-                window.location.reload(); // Tải lại để chuyển sang giao diện Dashboard
-            }
-        } catch (err) {
-            alert(err.message);
-        }
-    });
-}
-
   if (!state.token) return logout();
 
   try {

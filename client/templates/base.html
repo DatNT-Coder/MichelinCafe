@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CaféLink — Nền tảng Đối tác & Quản trị Nhân sự</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body class="role-admin">
+    <div class="shell">
+      {% include 'components/sidebar.html' %}
+      <main>
+        {% include 'components/header.html' %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    {% include 'components/modals.html' %}
+    <div id="toast" class="toast">Thông báo</div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

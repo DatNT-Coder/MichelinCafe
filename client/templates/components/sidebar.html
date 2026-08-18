@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <a href="#" class="brand"><span class="brand-mark">c</span>CaféLink</a>
+
+  <nav>
+    <p>TỔNG QUAN</p>
+    <a href="#dashboard" class="nav-item active" data-view="dashboard"><i>☵</i> Tổng quan</a>
+    <a href="#analytics" class="nav-item" data-view="analytics"><i>☍</i> Phân tích</a>
+    
+    <p>VẬN HÀNH</p>
+    <a href="#cafes" class="nav-item" data-view="cafes"><i>▢</i> Đối tác quán <span class="pill" id="sideCafePill">0</span></a>
+    <a href="#hrManagement" class="nav-item" data-view="hrManagement"><i>👥</i> Nhân viên HR <span class="pill" id="sideHrPill">0</span></a>
+    <a href="#invoices" class="nav-item" data-view="invoices"><i>🧾</i> Hóa đơn <span class="pill warning" id="sideInvoicePill">0</span></a>
+    <a href="#reconcile" class="nav-item" data-view="reconcile"><i>⇄</i> Đối soát</a>
+    <a href="#attendance" class="nav-item" data-view="attendance"><i>🕒</i> Chấm công</a>
+
+    <p>NỀN TẢNG</p>
+    <a href="#wallet" class="nav-item" data-view="wallet"><i>◈</i> Ví Coin & Point</a>
+    <a href="#profile" class="nav-item" data-view="profile"><i>👤</i> Hồ sơ cá nhân</a>
+    <a href="#programs" class="nav-item" data-view="programs"><i>☆</i> Chương trình</a>
+    <a href="#settings" class="nav-item" data-view="settings"><i>⚙</i> Cấu hình</a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="support" type="button">? Trung tâm hỗ trợ</button>
+    
+    <!-- USER BUTTON -->
+    <button class="user" id="userMenuBtn" type="button">
+      <span class="avatar small" id="roleAvatar">CL</span>
+      <div>
+        <strong id="roleName">Tài khoản</strong>
+        <small id="roleLabel">Người dùng</small>
+      </div>
+      <span style="font-size: 11px; color: var(--muted);">⌄</span>
+    </button>
+
+    <!-- USER POPUP MENU -->
+    <div class="role-menu" id="roleMenu">
+      <p>TÀI KHOẢN</p>
+      <button type="button" data-view="profile"><b>Hồ sơ cá nhân</b><small>Xem và sửa thông tin</small></button>
+      <hr class="menu-divider" />
+      <button type="button" id="logoutBtn" class="logout-btn"><b>Đăng xuất</b><small>Thoát phiên làm việc</small></button>
+    </div>
+  </div>
+</aside>

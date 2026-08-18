@@ -1,0 +1,141 @@
+<section class="view" id="profile">
+  <div class="welcome compact">
+    <div>
+      <p class="eyebrow">TÀI KHOẢN CỦA TÔI</p>
+      <h1>Hồ sơ & Thông tin cá nhân</h1>
+      <p>Quản lý thông tin định danh, số điện thoại liên lạc và bảo mật tài khoản.</p>
+    </div>
+  </div>
+
+  <!-- BANNER PROFILE AVATAR TRÊN CÙNG -->
+  <div class="profile-hero-card">
+    <div class="profile-hero-avatar" id="profHeroAvatar">CL</div>
+    <div class="profile-hero-info">
+      <div class="profile-hero-name-row">
+        <h2 id="profHeroName">Đang tải...</h2>
+        <span class="badge-role" id="profileRoleBadge">Thành viên</span>
+      </div>
+      <p class="profile-hero-meta">
+        <span id="profHeroEmail">email@cafelink.local</span>
+        <span class="dot-sep">•</span>
+        <span id="profHeroPhone">Chưa cập nhật SĐT</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- LƯỚI 2 CỘT FORM -->
+  <div class="profile-grid">
+    <!-- CỘT 1: THÔNG TIN CÁ NHÂN (CHỈ CHỦ QUÁN MỚI THẤY THÊM PHẦN QUÁN) -->
+    <div class="profile-column">
+      <section class="panel profile-panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="profCardTitle">Thông tin cá nhân</h2>
+            <p id="profCardSub">Thông tin tài khoản định danh của bạn trên hệ thống</p>
+          </div>
+        </div>
+
+        <form id="profileInfoForm" class="profile-form">
+          <!-- CÁC TRƯỜNG CÁ NHÂN DÀNH CHO TẤT CẢ ROLE (HR, ADMIN, CHỦ QUÁN) -->
+          <div class="form-group-grid">
+            <label class="form-field">
+              <span class="field-label">Họ và tên <strong class="req">*</strong></span>
+              <input id="profFullName" name="fullName" required placeholder="Nguyễn Văn A" class="custom-input" />
+            </label>
+
+            <label class="form-field">
+              <span class="field-label">Email đăng nhập <small>(Cố định)</small></span>
+              <input id="profEmail" name="email" readonly class="custom-input readonly-input" />
+            </label>
+          </div>
+
+          <div class="form-group-grid">
+            <label class="form-field">
+              <span class="field-label">Số điện thoại liên hệ</span>
+              <input id="profPhone" name="phone" placeholder="0901234567" class="custom-input" />
+            </label>
+
+            <label class="form-field">
+              <span class="field-label">Số CCCD / CMND</span>
+              <input id="profIdentityCard" name="identityCard" placeholder="001203004567" class="custom-input" />
+            </label>
+          </div>
+
+          <!-- KHỐI NÀY CHỈ DUY NHẤT CHỦ QUÁN (PARTNER) MỚI XUẤT HIỆN - HR VÀ ADMIN BỊ ẨN HOÀN TOÀN -->
+          <div id="partnerCafeFields" class="partner-cafe-box" style="display: none;">
+            <div class="box-header">
+              <span class="box-icon">☕</span>
+              <div>
+                <strong>Thông tin quán đối tác</strong>
+                <small>Thông tin quản lý cơ sở và nhận thanh toán đối soát</small>
+              </div>
+            </div>
+
+            <div class="form-group-grid">
+              <label class="form-field">
+                <span class="field-label">Tên quán cafe <small>(Cố định)</small></span>
+                <input id="profCafeName" readonly class="custom-input readonly-input" />
+              </label>
+
+              <label class="form-field">
+                <span class="field-label">Tỷ lệ hoa hồng chuẩn <small>(Hợp đồng)</small></span>
+                <input id="profCommissionRate" readonly class="custom-input readonly-input" />
+              </label>
+            </div>
+
+            <label class="form-field">
+              <span class="field-label">Địa chỉ cơ sở kinh doanh</span>
+              <input id="profCafeAddress" name="cafeAddress" placeholder="Số 123 đường..." class="custom-input" />
+            </label>
+
+            <label class="form-field">
+              <span class="field-label">Tài khoản ngân hàng nhận tiền đối soát</span>
+              <input id="profBankAccount" name="bankAccount" placeholder="1903... Techcombank - NGUYEN VAN A" class="custom-input" />
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" class="primary btn-save" id="saveProfileBtn">
+              Lưu thay đổi thông tin
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- CỘT 2: BẢO MẬT & ĐỔI MẬT KHẨU -->
+    <div class="profile-column">
+      <section class="panel profile-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Bảo mật tài khoản</h2>
+            <p>Thay đổi mật khẩu đăng nhập cá nhân</p>
+          </div>
+        </div>
+
+        <form id="profilePasswordForm" class="profile-form">
+          <label class="form-field">
+            <span class="field-label">Mật khẩu hiện tại <strong class="req">*</strong></span>
+            <input type="password" id="profCurrentPassword" name="currentPassword" placeholder="••••••••" required class="custom-input" />
+          </label>
+
+          <label class="form-field">
+            <span class="field-label">Mật khẩu mới (Tối thiểu 6 ký tự) <strong class="req">*</strong></span>
+            <input type="password" id="profNewPassword" name="newPassword" minlength="6" placeholder="••••••••" required class="custom-input" />
+          </label>
+
+          <label class="form-field">
+            <span class="field-label">Xác nhận mật khẩu mới <strong class="req">*</strong></span>
+            <input type="password" id="profConfirmPassword" name="confirmPassword" minlength="6" placeholder="Nhập lại chính xác mật khẩu mới" required class="custom-input" />
+          </label>
+
+          <div class="form-footer">
+            <button type="submit" class="secondary btn-save" id="savePasswordBtn">
+              Cập nhật mật khẩu
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</section>

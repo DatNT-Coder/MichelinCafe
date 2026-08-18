@@ -1,0 +1,345 @@
+<!-- 1. Modal Thêm Quán Cafe Đối Tác -->
+<div class="modal-backdrop" id="cafeModal">
+  <div class="modal">
+    <button class="close">×</button>
+    <h2>Thêm đối tác quán cafe mới</h2>
+    <form id="cafeForm">
+      <div class="form-grid">
+        <label>Tên quán *<input name="name" required placeholder="The Coffee Bean" /></label>
+        <label>Người đại diện *<input name="representativeName" required placeholder="Nguyễn Văn A" /></label>
+      </div>
+      <div class="form-grid">
+        <label>Số điện thoại *<input name="phone" required placeholder="0901234567" /></label>
+        <label>Email đăng nhập *<input name="email" type="email" required placeholder="partner@quan.vn" /></label>
+      </div>
+      <label>Địa chỉ quán *<input name="address" required placeholder="123 Nguyễn Huệ, Q.1" /></label>
+      <div class="form-grid">
+        <label>Hạng đối tác<select name="tierId" id="cafeTierSelect"></select></label>
+        <label>Tỷ lệ hoa hồng (%)<input name="customRate" type="number" step="0.5" placeholder="Mặc định theo hạng" /></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary close">Hủy</button>
+        <button type="submit" class="primary">Lưu & Cấp tài khoản</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2. Modal Tạo Tài Khoản Nhân Viên HR -->
+<div class="modal-backdrop" id="hrModal">
+  <div class="modal">
+    <button class="close">×</button>
+    <h2>Thêm nhân viên HR mới</h2>
+    <form id="hrForm">
+      <div class="form-grid">
+        <label>Họ và tên HR *<input name="fullName" required placeholder="Nguyễn Tiến Đạt" /></label>
+        <label>Email đăng nhập *<input name="email" type="email" required placeholder="hr.dat@cafelink.local" /></label>
+      </div>
+      <div class="form-grid">
+        <label>Số điện thoại *<input name="phone" required placeholder="0901234567" /></label>
+        <label>Số CCCD / CMND *<input name="identityCard" required placeholder="001203004567" /></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary close">Hủy</button>
+        <button type="submit" class="primary">Tạo tài khoản HR</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 3. Modal Phân Công HR Phụ Trách Quán -->
+<div class="modal-backdrop" id="assignModal">
+  <div class="modal">
+    <button class="close">×</button>
+    <h2>Phân công HR phụ trách ca quán</h2>
+    <form id="assignForm">
+      <label>Nhân viên HR *<select name="hrUserId" id="assignHrSelect" required></select></label>
+      <label>Quán cafe đối tác *<select name="cafeId" id="assignCafeSelect" required></select></label>
+      <div class="modal-actions">
+        <button type="button" class="secondary close">Hủy</button>
+        <button type="submit" class="primary">Xác nhận phân công</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 4. Modal Tạo Hóa Đơn Tuyển Dụng -->
+<div class="modal-backdrop" id="invoiceModal">
+  <div class="modal">
+    <button class="close">×</button>
+    <h2>Tạo hóa đơn ứng viên</h2>
+    <form id="invoiceForm">
+      <label>Quán cafe *<select name="cafeId" required></select></label>
+      <label>Tên ứng viên tuyển thành công *<input name="candidateName" required placeholder="Trần Thị B" /></label>
+      <label>Giá trị gói tuyển dụng (VNĐ) *<input name="amount" type="number" required placeholder="5000000" /></label>
+      <div class="modal-actions">
+        <button type="button" class="secondary close">Hủy</button>
+        <button type="submit" class="primary">Gửi hóa đơn</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. Modal Nạp Coin Qua Mã QR BIDV -->
+<!-- 5. Modal Nạp Coin Cá Nhân Chuẩn Ví Điện Tử -->
+<div class="modal-backdrop" id="topupModal">
+  <div class="modal" style="max-width: 440px; padding: 28px; text-align: center;">
+    <button class="close" type="button">×</button>
+    
+    <div style="font-size: 22px; font-family: 'Playfair Display', serif; margin-bottom: 4px; color: var(--ink);">Nạp Coin vào ví cá nhân</div>
+    <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">Nhập số tiền muốn nạp và quét mã QR để thanh toán tự động.</p>
+    
+    <form id="topupForm">
+      <!-- 1. Ô NHẬP SỐ TIỀN -->
+      <div style="text-align: left; margin-bottom: 16px;">
+        <label style="font-size: 12px; font-weight: 600; color: #33443d; display: block; margin-bottom: 6px;">Số tiền muốn nạp (VNĐ) *</label>
+        <input type="number" id="topupAmountInput" min="10000" step="1000" value="50000" required class="custom-input" style="font-size: 16px; font-weight: bold; color: #1f6d50;" placeholder="Nhập số tiền (VD: 50000)" />
+      </div>
+
+      <!-- 2. KHU VỰC MÃ QR ĐỘNG (HIỂN THỊ SỐ TIỀN & CÚ PHÁP TỰ ĐỘNG) -->
+      <div style="background: #f8faf9; border: 1px solid #e1e9e4; border-radius: 12px; padding: 16px; margin-bottom: 18px; text-align: center;">
+        
+        <!-- Ảnh QR thay đổi tự động theo số tiền -->
+        <div style="background: #fff; display: inline-block; padding: 8px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 10px;">
+          <img id="dynamicQrImg" src="" alt="Dynamic VietQR" style="width: 190px; height: 190px; display: block; margin: auto; object-fit: contain;" />
+        </div>
+        
+        <div style="font-size: 12px; color: var(--ink); line-height: 1.5; text-align: left; background: #fff; padding: 10px 12px; border-radius: 8px; border: 1px dashed #b7ded0;">
+          <div>🏦 Ngân hàng: <b>BIDV</b> | TK: <b style="color: #1f6d50;">962*****9Y7</b></div>
+          <div style="margin-top: 4px; color: #b9382e;">
+            📝 Nội dung chuyển khoản: <br/>
+            <code id="qrTransferSyntax" style="background: #fdf2f0; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 12.5px; display: inline-block; margin-top: 2px;">TOPUP ...</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trạng thái chờ -->
+      <div id="paymentWaitingStatus" style="display: none; background: #eef6f2; color: #1f6d50; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 14px;">
+        ⏳ Đang kết nối với cổng thanh toán ngân hàng...
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="secondary close" style="flex: 1; padding: 11px;">Hủy bỏ</button>
+        <button type="submit" class="primary" style="flex: 1.2; padding: 11px; background: #1f6d50;" id="topupSubmitBtn">
+          Tôi đã chuyển khoản xong
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+<!-- 6. Modal Xem Nhanh Thông Tin Quán Cafe (Quick View) -->
+<div class="modal-backdrop" id="cafeDetailModal">
+  <div class="modal" style="max-width: 620px; padding: 28px;">
+    <button class="close" type="button">×</button>
+    
+    <!-- HEADER: LOGO, TÊN & TRẠNG THÁI -->
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; padding-right: 36px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <div id="quickCafeLogo" class="profile-hero-avatar" style="width: 52px; height: 52px; font-size: 20px; background: #e2f0e8; color: #1f6d50;">CF</div>
+        <div>
+          <h2 id="quickCafeName" style="margin: 0 0 4px; font-size: 19px; font-family: 'Playfair Display', serif;">Tên quán cafe</h2>
+          <span id="quickCafeStatus" class="status paid">Đang hợp tác</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NỘI DUNG THÔNG TIN CHÍNH -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- Khối 1: Thông tin liên hệ & Đại diện -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8faf9; padding: 14px 16px; border-radius: 10px; border: 1px solid #edf2ef;">
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">👤 Người đại diện</span>
+          <strong id="quickCafeRep" style="font-size: 13px; color: var(--ink);">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">✉ Email đối tác</span>
+          <strong id="quickCafeEmail" style="font-size: 13px; color: var(--ink); word-break: break-all;">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">📞 Số điện thoại</span>
+          <strong id="quickCafePhone" style="font-size: 13px; color: var(--ink);">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">⭐ Hạng & Hoa hồng</span>
+          <strong id="quickCafeTier" style="font-size: 13px; color: var(--orange);">-</strong>
+        </div>
+      </div>
+
+      <!-- Địa chỉ quán -->
+      <div style="background: #f8faf9; padding: 12px 16px; border-radius: 10px; border: 1px solid #edf2ef;">
+        <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">📍 Địa chỉ cơ sở kinh doanh</span>
+        <span id="quickCafeAddress" style="font-size: 13.5px; font-weight: 500; color: var(--ink);">-</span>
+      </div>
+
+      <!-- Khối 2: Tài chính Ví Coin & Point -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #eef6f2; padding: 14px 16px; border-radius: 10px; border: 1px solid #d5e9df;">
+        <div>
+          <span style="color: #276b50; font-size: 11px; font-weight: 600; display: block; margin-bottom: 2px;">🪙 Số dư Ví Coin ký quỹ</span>
+          <strong id="quickCafeCoin" style="color: #1a563f; font-size: 16px;">0 Coin</strong>
+        </div>
+        <div>
+          <span style="color: #63508e; font-size: 11px; font-weight: 600; display: block; margin-bottom: 2px;">🎁 Điểm thưởng Point</span>
+          <strong id="quickCafePoint" style="color: #534277; font-size: 16px;">0 Point</strong>
+        </div>
+      </div>
+
+      <!-- Khối 3: Ngân hàng & HR phụ trách -->
+      <div style="background: #f8faf9; padding: 14px 16px; border-radius: 10px; border: 1px solid #edf2ef; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">🏦 Tài khoản ngân hàng nhận đối soát</span>
+          <strong id="quickCafeBank" style="font-size: 13px; color: var(--44b3c);">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">👥 Nhân viên HR đang phụ trách</span>
+          <span id="quickCafeHrs" style="font-size: 13px; font-weight: 500; color: #234c3d;">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. Modal Xem Nhanh Thông Tin & Phân Công Ca Quán Cho HR (Quick View) -->
+<div class="modal-backdrop" id="hrDetailModal">
+  <div class="modal" style="max-width: 620px; padding: 28px;">
+    <button class="close" type="button">×</button>
+    
+    <!-- HEADER: AVATAR, TÊN & NÚT CHUYỂN TRẠNG THÁI NGAY TRÊN ĐẦU -->
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; padding-right: 36px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <div id="quickHrAvatar" class="profile-hero-avatar" style="width: 52px; height: 52px; font-size: 20px; background: #e0e9f4; color: #3b6392;">HR</div>
+        <div>
+          <h2 id="quickHrName" style="margin: 0 0 4px; font-size: 19px; font-family: 'Playfair Display', serif;">Tên nhân sự HR</h2>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="quickHrStatusBadge" class="status paid">Đang làm việc</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÚT CHUYỂN TRẠNG THÁI LÀM VIỆC / ĐÃ NGHỈ -->
+      <button type="button" id="toggleHrActiveBtn" class="secondary" style="font-size: 11.5px; padding: 7px 12px; font-weight: 600; white-space: nowrap;">
+        Chuyển trạng thái
+      </button>
+    </div>
+
+    <!-- NỘI DUNG THÔNG TIN CHÍNH -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- Khối 1: Thông tin liên hệ & định danh -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8faf9; padding: 14px 16px; border-radius: 10px; border: 1px solid #edf2ef;">
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">✉ Email đăng nhập</span>
+          <strong id="quickHrEmail" style="font-size: 13px; color: var(--ink); word-break: break-all;">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">📞 Số điện thoại</span>
+          <strong id="quickHrPhone" style="font-size: 13px; color: var(--ink);">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11.5px; display: block; margin-bottom: 2px;">🪪 Số CCCD / CMND</span>
+          <strong id="quickHrIdentity" style="font-size: 13px; color: var(--ink);">-</strong>
+        </div>
+        <div>
+          <span style="color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px;">📊 Hiệu suất tuyển dụng</span>
+          <strong id="quickHrStats" style="font-size: 13px; color: #1f6d50;">-</strong>
+        </div>
+      </div>
+
+      <!-- Khối 2: Các ca quán đang phụ trách -->
+      <div style="background: #f8faf9; padding: 16px; border-radius: 10px; border: 1px solid #edf2ef; display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--muted); font-size: 11.5px; font-weight: 600;">🏪 Các ca quán đang phụ trách</span>
+          <button type="button" id="toggleAssignBoxBtn" class="secondary" style="padding: 4px 10px; font-size: 11px; font-weight: 600; color: #1f6d50; border-color: #b7ded0; background: #eef6f2;">
+            ＋ Thêm quán
+          </button>
+        </div>
+
+        <div id="quickHrCafesList" style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <span style="font-size: 13px; color: var(--muted);">Chưa nhận ca quán nào</span>
+        </div>
+
+        <!-- Hộp chọn ẩn/hiện để gán quán -->
+        <div id="quickAssignDropdownContainer" style="display: none; margin-top: 4px; background: #eef6f2; padding: 12px; border-radius: 8px; border: 1px dashed #b7ded0;">
+          <form id="quickAssignForm" style="display: flex; gap: 8px; align-items: center;">
+            <input type="hidden" id="quickAssignHrId" name="hrUserId" />
+            <select name="cafeId" id="quickAssignCafeSelect" required class="custom-input" style="flex: 1; background: #fff; padding: 8px 10px; font-size: 12.5px;">
+              <option value="">-- Chọn quán cần gán thêm --</option>
+            </select>
+            <button type="submit" class="primary" style="padding: 8px 14px; font-size: 12px;" id="quickAssignBtn">
+              Xác nhận gán
+            </button>
+          </form>
+        </div>
+
+        <small id="quickHrCreatedAt" style="color: var(--muted); font-size: 11px; margin-top: 2px;">Ngày tham gia: -</small>
+      </div>
+    </div>
+  </div>
+</div>  
+
+<!-- Modal Xác Nhận Chung (Confirm Action Modal) -->
+<div class="modal-backdrop" id="globalConfirmModal">
+  <div class="modal" style="max-width: 440px; padding: 28px; text-align: center;">
+    <button class="close" type="button">×</button>
+    
+    <div style="font-size: 42px; margin-bottom: 12px;" id="confirmIcon">⚠️</div>
+    <h2 id="confirmTitle" style="font-size: 20px; font-family: 'Playfair Display', serif; margin: 0 0 8px;">Xác nhận thao tác</h2>
+    <p id="confirmMessage" style="color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 0 0 24px;">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
+
+    <div style="display: flex; gap: 10px;">
+      <button type="button" class="secondary close" style="flex: 1; padding: 11px;">Hủy bỏ</button>
+      <button type="button" class="primary" id="globalConfirmBtn" style="flex: 1; padding: 11px; background: #1f6d50;">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Script tạo mã QR động giống ví điện tử
+  document.addEventListener("DOMContentLoaded", function () {
+    const amountInput = document.getElementById("topupAmountInput");
+    const qrImg = document.getElementById("dynamicQrImg");
+    const syntaxCode = document.getElementById("qrTransferSyntax");
+    const topupModal = document.getElementById("topupModal");
+
+    function updateQRCode() {
+      const amount = amountInput.value || 0;
+      
+      // Lấy User ID từ localStorage để làm cú pháp
+      let userCode = "USER";
+      try {
+        const userRaw = localStorage.getItem('cafelink-user');
+        if (userRaw) {
+          const user = JSON.parse(userRaw);
+          const userId = user.id || user.sub;
+          if (userId) {
+            userCode = String(userId).substring(0, 6).toUpperCase();
+          }
+        }
+      } catch (e) {}
+
+      const syntax = `TOPUP ${userCode}`;
+      if (syntaxCode) syntaxCode.innerText = syntax;
+
+      // Cấu trúc URL VietQR động (tự điền sẵn số tiền và nội dung khi quét)
+      // Thay STK "962000000000" thành số tài khoản BIDV thật của bạn
+      const bankId = "BIDV";
+      const accountNo = "96247IU9Y7"; 
+      const qrUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(syntax)}`;
+      
+      if (qrImg) qrImg.src = qrUrl;
+    }
+
+    if (amountInput) {
+      amountInput.addEventListener("input", updateQRCode);
+    }
+
+    // Mỗi khi mở modal thì cập nhật lại mã QR
+    const observer = new MutationObserver((mutations) => {
+      if (topupModal.classList.contains("open")) {
+        updateQRCode();
+      }
+    });
+    observer.observe(topupModal, { attributes: true, attributeFilter: ["class"] });
+  });
+</script>

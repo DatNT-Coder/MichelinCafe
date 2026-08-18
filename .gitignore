@@ -1,0 +1,19 @@
+node_modules/
+# Các file và thư mục môi trường / mật khẩu tuyệt đối không đưa lên git
+.env
+server/.env
+*.env
+
+# Môi trường ảo Python
+.venv/
+server/.venv/
+venv/
+
+# Thư mục rác và cache
+__pycache__/
+server/__pycache__/
+*.pyc
+
+# Các tệp hệ thống
+.DS_Store
+Thumbs.db

@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập — Hệ thống CaféLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+      :root {
+        --ink: #24332d;
+        --muted: #758078;
+        --line: #e7ebe7;
+        --bg: #f6f7f3;
+        --green: #1f6d50;
+        --mint: #dff0e7;
+        --orange: #e5914c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body.auth-page {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #182822;
+        font-family: 'DM Sans', Arial, sans-serif;
+        color: var(--ink);
+        padding: 20px;
+      }
+
+      .auth-container {
+        width: 100%;
+        max-width: 980px;
+        min-height: 620px;
+        background: #fff;
+        border-radius: 16px;
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+      }
+
+      .auth-banner {
+        background: linear-gradient(145deg, #184435, #266b51);
+        padding: 45px 40px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .auth-brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Playfair Display', serif;
+        font-size: 26px;
+        font-weight: 700;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: #1b4b3a;
+        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        font-family: Arial, sans-serif;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      .badge-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        font-size: 11px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin-top: 14px;
+        letter-spacing: 0.5px;
+      }
+
+      .banner-content h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 28px;
+        line-height: 1.35;
+        margin: 0 0 14px;
+      }
+
+      .banner-content p {
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 13.5px;
+        line-height: 1.6;
+        margin: 0 0 24px;
+      }
+
+      .feature-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .feature-pills span {
+        font-size: 12.5px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 14px;
+        border-radius: 6px;
+        width: fit-content;
+      }
+
+      .banner-footer small {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 11px;
+      }
+
+      .auth-form-side {
+        padding: 45px 40px;
+        display: flex;
+        align-items: center;
+        background: #fff;
+      }
+
+      .form-wrapper {
+        width: 100%;
+        display: none;
+      }
+
+      .form-wrapper.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        color: #5d8875;
+        font-weight: 700;
+        margin: 0 0 6px;
+      }
+
+      .auth-form-side h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 25px;
+        margin: 0 0 6px;
+        color: var(--ink);
+      }
+
+      .sub-text {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 20px;
+        line-height: 1.4;
+      }
+
+      .auth-form-side label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 14px;
+        color: #33443d;
+      }
+
+      .label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .link-btn {
+        color: #246b50;
+        font-size: 11px;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .link-btn:hover {
+        text-decoration: underline;
+      }
+
+      .auth-form-side input {
+        width: 100%;
+        border: 1px solid var(--line);
+        padding: 11px 12px;
+        border-radius: 7px;
+        font: 13px inherit;
+        margin-top: 6px;
+        outline: none;
+        transition: 0.2s border;
+      }
+
+      .auth-form-side input:focus {
+        border-color: #246b50;
+        box-shadow: 0 0 0 3px rgba(36, 107, 80, 0.12);
+      }
+
+      .otp-input {
+        font-size: 22px !important;
+        letter-spacing: 8px !important;
+        text-align: center;
+        font-weight: 700;
+        color: #1f6d50;
+      }
+
+      .btn-block {
+        width: 100%;
+        padding: 12px;
+        margin-top: 16px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 7px;
+        cursor: pointer;
+        border: 0;
+      }
+
+      .primary {
+        background: #246b50;
+        color: #fff;
+        box-shadow: 0 2px 4px rgba(32, 97, 71, 0.2);
+      }
+
+      .primary:hover {
+        background: #1b533e;
+      }
+
+      .secondary {
+        background: #f0f3f1;
+        color: #4b5a52;
+        border: 1px solid var(--line);
+        margin-top: 8px;
+      }
+
+      .resend-box {
+        margin-top: 12px;
+        text-align: center;
+      }
+
+      .resend-link {
+        background: none;
+        border: 0;
+        color: #246b50;
+        font: 600 12px inherit;
+        cursor: pointer;
+        padding: 4px;
+      }
+
+      .resend-link:disabled {
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+
+      .quick-credentials {
+        margin-top: 18px;
+        background: #f6f8f6;
+        border: 1px dashed #c0d8cb;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        color: #4f6158;
+      }
+
+      .quick-credentials p {
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+
+      .quick-credentials ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .quick-credentials code {
+        background: #e3ede7;
+        padding: 2px 5px;
+        border-radius: 4px;
+        color: #1a5841;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+
+      .quick-credentials code:hover {
+        background: #c3e2d1;
+      }
+
+      .link-back {
+        width: 100%;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font: 500 12px inherit;
+        padding: 10px;
+        margin-top: 6px;
+        cursor: pointer;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #234f3d;
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 18px;
+        transform: translateY(100px);
+        transition: 0.25s;
+        z-index: 30;
+        font-size: 13px;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+      }
+
+      @media (max-width: 800px) {
+        .auth-container {
+          grid-template-columns: 1fr;
+        }
+        .auth-banner {
+          display: none;
+        }
+        .auth-form-side {
+          padding: 35px 25px;
+        }
+      }
+    </style>
+  </head>
+  <body class="auth-page">
+    <div class="auth-container">
+      
+      <!-- CỘT TRÁI: BANNER THƯƠNG HIỆU -->
+      <div class="auth-banner">
+        <div class="banner-top">
+          <div class="auth-brand-logo">
+            <span class="brand-mark">c</span>
+            <span>CaféLink</span>
+          </div>
+          <span class="badge-tag">Hệ thống Quản trị & Đối tác</span>
+        </div>
+        <div class="banner-content">
+          <h1>Nền tảng kết nối đối tác quán cafe & hoa hồng nhân sự.</h1>
+          <p>Quản lý minh bạch doanh thu, phân hạng đối tác, tự động trừ hoa hồng qua Ví Coin và đối soát 2 chiều.</p>
+          <div class="feature-pills">
+            <span>✓ Tài khoản mẫu vào trực tiếp</span>
+            <span>✓ Bảo mật 2 lớp qua Email OTP</span>
+            <span>✓ Tự động hóa Ví Coin</span>
+          </div>
+        </div>
+        <div class="banner-footer">
+          <small>© 2026 CaféLink Inc. Bản quyền được bảo lưu.</small>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: FORM CHỨC NĂNG -->
+      <div class="auth-form-side">
+        
+        <!-- 1. FORM ĐĂNG NHẬP CHÍNH -->
+        <div class="form-wrapper active" id="loginFormWrap">
+          <p class="eyebrow">CHÀO MỪNG TRỞ LẠI</p>
+          <h2>Đăng nhập tài khoản</h2>
+          <p class="sub-text">Nhập email và mật khẩu để tiếp tục.</p>
+
+          <form id="loginForm">
+            <label>
+              Email đăng nhập
+              <input type="email" id="loginEmail" placeholder="admin@cafelink.local" required autocomplete="username" />
+            </label>
+
+            <label>
+              <div class="label-row">
+                <span>Mật khẩu</span>
+                <a href="#" id="toForgotBtn" class="link-btn">Quên mật khẩu?</a>
+              </div>
+              <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+            </label>
+
+            <button type="submit" class="primary btn-block" id="loginBtn">Đăng nhập ngay →</button>
+          </form>
+
+          <div class="quick-credentials">
+            <p><strong>Bấm vào tài khoản mẫu để điền nhanh:</strong></p>
+            <ul>
+              <li>Admin: <code onclick="fillAccount('admin@cafelink.local')">admin@cafelink.local</code></li>
+              <li>Chủ quán: <code onclick="fillAccount('partner@cafelink.local')">partner@cafelink.local</code></li>
+              <li>HR: <code onclick="fillAccount('hr@cafelink.local')">hr@cafelink.local</code></li>
+            </ul>
+            <small>Mật khẩu chung: <code onclick="fillPassword()">CafeLink@2026</code> (Vào thẳng Dashboard)</small>
+          </div>
+        </div>
+
+        <!-- 2. FORM XÁC THỰC 2 LỚP (2FA OTP QUA EMAIL CHO TÀI KHOẢN MỚI) -->
+        <div class="form-wrapper" id="twoFactorWrap">
+          <p class="eyebrow" style="color: #246b50;">BẢO MẬT 2 LỚP (2FA)</p>
+          <h2>Nhập mã xác thực</h2>
+          <p class="sub-text" id="twoFaTargetDesc">Mã xác thực gồm 6 số đã được gửi đến email của bạn.</p>
+
+          <form id="twoFaForm">
+            <label>
+              Mã OTP 6 chữ số
+              <input type="text" id="otpCode" maxlength="6" placeholder="123456" class="otp-input" required autocomplete="one-time-code" autofocus />
+            </label>
+
+            <button type="submit" class="primary btn-block" id="verify2faBtn">Xác thực & Vào hệ thống</button>
+            
+            <div class="resend-box">
+              <button type="button" class="resend-link" id="resendEmailOtpBtn">✉ Chưa nhận được mã? Gửi lại Email</button>
+            </div>
+
+            <button type="button" class="secondary btn-block" id="backToLoginFrom2Fa">← Đăng nhập tài khoản khác</button>
+          </form>
+        </div>
+
+        <!-- 3. FORM KÍCH HOẠT TÀI KHOẢN HR -->
+        <div class="form-wrapper" id="activateWrap">
+          <p class="eyebrow" style="color: #1f6d50;">XÁC THỰC NHÂN SỰ</p>
+          <h2>Kích hoạt tài khoản HR</h2>
+          <p class="sub-text">Tài khoản của bạn: <b id="activateEmailDisplay"></b></p>
+
+          <form id="activateForm">
+            <input type="hidden" id="activateToken" />
+            <input type="hidden" id="activateEmail" />
+
+            <label>
+              Thiết lập mật khẩu mới
+              <input type="password" id="activatePassword" minlength="6" placeholder="Tối thiểu 6 ký tự (VD: CafeLink@2026)" required />
+            </label>
+
+            <button type="submit" class="primary btn-block" id="activateBtn">Kích hoạt & Hoàn tất</button>
+            <button type="button" class="link-back" onclick="switchForm('loginFormWrap')">← Về trang Đăng nhập</button>
+          </form>
+        </div>
+
+        <!-- 4. FORM QUÊN / ĐẶT LẠI MẬT KHẨU QUA EMAIL -->
+        <div class="form-wrapper" id="forgotWrap">
+          <p class="eyebrow" style="color: var(--orange);">KHÔI PHỤC TÀI KHOẢN</p>
+          <h2>Đặt lại mật khẩu</h2>
+          <p class="sub-text">Nhận mã xác nhận OTP qua Email đã đăng ký.</p>
+
+          <form id="sendResetOtpForm">
+            <label>
+              Email tài khoản cần khôi phục
+              <input type="email" id="resetIdentifier" placeholder="admin@cafelink.local" required />
+            </label>
+
+            <button type="submit" class="primary btn-block" id="sendOtpBtn">Gửi mã xác nhận qua Email</button>
+            <button type="button" class="link-back" id="backToLoginFromForgot">← Quay lại Đăng nhập</button>
+          </form>
+
+          <form id="confirmResetForm" style="display: none; margin-top: 15px;">
+            <label>
+              Mã OTP 6 số nhận được trong Email
+              <input type="text" id="resetOtpCode" maxlength="6" placeholder="123456" required class="otp-input" />
+            </label>
+            <label>
+              Mật khẩu mới
+              <input type="password" id="resetNewPassword" minlength="6" placeholder="Tối thiểu 6 ký tự" required />
+            </label>
+            <button type="submit" class="primary btn-block" id="savePasswordBtn">Xác nhận đổi mật khẩu</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="toast" class="toast">Thông báo</div>
+
+    <script>
+      const toast = document.getElementById('toast');
+      function notify(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+      }
+
+      function fillAccount(email) {
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPassword').value = 'CafeLink@2026';
+        notify(`Đã điền tài khoản mẫu: ${email}`);
+      }
+
+      function fillPassword() {
+        document.getElementById('loginPassword').value = 'CafeLink@2026';
+      }
+
+      async function safeFetchJson(url, options = {}) {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        try {
+          const json = JSON.parse(text);
+          if (!res.ok) throw new Error(json.error || `Lỗi máy chủ (${res.status})`);
+          return json;
+        } catch (e) {
+          if (!res.ok) throw new Error(`Lỗi ${res.status}: Không gọi được API`);
+          throw new Error('Dữ liệu máy chủ trả về không hợp lệ');
+        }
+      }
+
+      function switchForm(activeWrapId) {
+        document.querySelectorAll('.form-wrapper').forEach(w => w.classList.remove('active'));
+        document.getElementById(activeWrapId)?.classList.add('active');
+      }
+
+      document.getElementById('toForgotBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchForm('forgotWrap');
+      });
+
+      document.getElementById('backToLoginFromForgot').addEventListener('click', () => switchForm('loginFormWrap'));
+      document.getElementById('backToLoginFrom2Fa').addEventListener('click', () => switchForm('loginFormWrap'));
+
+      let temp2FAToken = '';
+      let targetUserEmail = '';
+
+      // 1. Submit Đăng nhập Bước 1
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const btn = document.getElementById('loginBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang kiểm tra...';
+
+        try {
+          const data = await safeFetchJson('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+
+          // A. Tài khoản mẫu được miễn 2FA -> Vào thẳng Dashboard ngay lập tức
+          if (!data.require2FA && data.accessToken) {
+            localStorage.setItem('cafelink-token', data.accessToken);
+            localStorage.setItem('cafelink-user', JSON.stringify(data.user));
+            localStorage.setItem('cafelink-role', data.user.role);
+            notify('Đăng nhập thành công! Đang vào hệ thống...');
+            setTimeout(() => window.location.replace('/'), 300);
+            return;
+          }
+
+          // B. Tài khoản thật yêu cầu 2FA -> Mở form nhập OTP
+          if (data.require2FA) {
+            temp2FAToken = data.tempToken;
+            targetUserEmail = data.email;
+            document.getElementById('twoFaTargetDesc').innerHTML = `Mã xác thực 6 số đã được gửi đến email: <b>${data.email}</b>`;
+            notify(data.message || 'Đã gửi mã OTP xác thực 2 lớp!');
+            switchForm('twoFactorWrap');
+            document.getElementById('otpCode').focus();
+          }
+        } catch (err) {
+          notify(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Đăng nhập ngay →';
+        }
+      });
+
+      // 2. Gửi lại mã 2FA qua Email
+      document.getElementById('resendEmailOtpBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('resendEmailOtpBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang gửi...';
+
+        try {
+          const res = await safeFetchJson('/api/auth/resend-2fa-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tempToken: temp2FAToken }),
+          });
+          notify(res.message);
+          document.getElementById('twoFaTargetDesc').innerHTML = `Mã mới đã được gửi lại đến Email: <b>${targetUserEmail}</b>`;
+
+          let timeLeft = 60;
+          const timer = setInterval(() => {
+            btn.textContent = `Gửi lại sau (${timeLeft}s)`;
+            timeLeft--;
+            if (timeLeft < 0) {
+              clearInterval(timer);
+              btn.disabled = false;
+              btn.textContent = '✉ Chưa nhận được mã? Gửi lại Email';
+            }
+          }, 1000);
+        } catch (err) {
+          notify(err.message);
+          btn.disabled = false;
+          btn.textContent = '✉ Chưa nhận được mã? Gửi lại Email';
+        }
+      });
+
+      // 3. Submit Xác thực mã 2FA
+      document.getElementById('twoFaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('otpCode').value.trim();
+        const btn = document.getElementById('verify2faBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang xác thực...';
+
+        try {
+          const data = await safeFetchJson('/api/auth/verify-2fa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tempToken: temp2FAToken, code }),
+          });
+
+          localStorage.setItem('cafelink-token', data.accessToken);
+          localStorage.setItem('cafelink-user', JSON.stringify(data.user));
+          localStorage.setItem('cafelink-role', data.user.role);
+
+          notify('Xác thực thành công! Đang vào hệ thống...');
+          setTimeout(() => window.location.replace('/'), 400);
+        } catch (err) {
+          notify(err.message);
+          btn.disabled = false;
+          btn.textContent = 'Xác thực & Vào hệ thống';
+        }
+      });
+
+      // 4. Bắt Link Kích hoạt HR từ Email
+      const urlParams = new URLSearchParams(window.location.search);
+      const actToken = urlParams.get('activate_token');
+      const actEmail = urlParams.get('email');
+
+      if (actToken && actEmail) {
+        document.getElementById('activateToken').value = actToken;
+        document.getElementById('activateEmail').value = actEmail;
+        document.getElementById('activateEmailDisplay').textContent = actEmail;
+        switchForm('activateWrap');
+      }
+
+      // 5. Submit Kích hoạt HR
+      document.getElementById('activateForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = document.getElementById('activateToken').value;
+        const email = document.getElementById('activateEmail').value;
+        const password = document.getElementById('activatePassword').value;
+        const btn = document.getElementById('activateBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang kích hoạt...';
+
+        try {
+          const data = await safeFetchJson('/api/auth/activate-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, email, password }),
+          });
+
+          notify(data.message);
+          setTimeout(() => {
+            window.history.replaceState({}, document.title, '/login');
+            document.getElementById('loginEmail').value = email;
+            switchForm('loginFormWrap');
+          }, 1200);
+        } catch (err) {
+          notify(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kích hoạt & Hoàn tất';
+        }
+      });
+
+      // 6. Quên mật khẩu qua Email
+      document.getElementById('sendResetOtpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('resetIdentifier').value.trim();
+        const btn = document.getElementById('sendOtpBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi mã...';
+
+        try {
+          const data = await safeFetchJson('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+
+          notify(data.message);
+          document.getElementById('confirmResetForm').style.display = 'block';
+          btn.style.display = 'none';
+        } catch (err) {
+          notify(err.message);
+          btn.disabled = false;
+          btn.textContent = 'Gửi mã xác nhận qua Email';
+        }
+      });
+
+      // 7. Xác nhận đổi mật khẩu mới
+      document.getElementById('confirmResetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('resetIdentifier').value.trim();
+        const code = document.getElementById('resetOtpCode').value.trim();
+        const newPassword = document.getElementById('resetNewPassword').value;
+        const btn = document.getElementById('savePasswordBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang cập nhật...';
+
+        try {
+          const data = await safeFetchJson('/api/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code, newPassword }),
+          });
+
+          notify('Đổi mật khẩu thành công! Hãy đăng nhập lại.');
+          setTimeout(() => {
+            document.getElementById('confirmResetForm').reset();
+            document.getElementById('sendResetOtpForm').reset();
+            document.getElementById('confirmResetForm').style.display = 'none';
+            document.getElementById('sendOtpBtn').style.display = 'block';
+            document.getElementById('sendOtpBtn').disabled = false;
+            switchForm('loginFormWrap');
+          }, 1200);
+        } catch (err) {
+          notify(err.message);
+          btn.disabled = false;
+          btn.textContent = 'Xác nhận đổi mật khẩu';
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+<section class="view current" id="dashboard">
+  <div class="welcome">
+    <div>
+      <p class="eyebrow">TỔNG QUAN HỆ THỐNG</p>
+      <h1>Xin chào, <span id="welcomeName">Anna Nguyễn</span> <span>👋</span></h1>
+      <p>Tổng quan số liệu hoa hồng nhân sự và hoạt động ví đối tác quán hôm nay.</p>
+    </div>
+    <div class="btn-group">
+      <button class="select">30 ngày qua ⌄</button>
+      <button class="primary" data-modal="invoiceModal">＋ Gửi hóa đơn</button>
+    </div>
+  </div>
+
+  <!-- 4 THẺ THỐNG KÊ KÈM ĐỒ HỌA MINI -->
+  <section class="stats">
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Tổng doanh thu</span>
+        <b class="trend">+18.4%</b>
+      </div>
+      <strong>0 ₫ <small></small></strong>
+      <div class="chart bars">
+        <i style="height: 40%"></i><i style="height: 60%"></i><i style="height: 35%"></i><i style="height: 75%"></i><i style="height: 50%"></i><i style="height: 90%"></i><i style="height: 65%"></i><i style="height: 100%"></i>
+      </div>
+      <small>Thực nhận từ ứng viên qua các ca</small>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Hoa hồng CaféLink</span>
+        <b class="trend coin">◈ Coin</b>
+      </div>
+      <strong>0 ₫ <small></small></strong>
+      <div class="progress"><i style="width: 72%"></i></div>
+      <small>Đã trừ tự động qua Ví Coin</small>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Ứng viên thành công</span>
+        <b class="purple">+12 người</b>
+      </div>
+      <strong>0 <small>người</small></strong>
+      <div class="sparkline">∿∿∿∿∿</div>
+      <small>Nhân sự đã nhận việc và đi làm</small>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Quán đang hoạt động</span>
+        <b class="green-dot">● Đang chạy</b>
+      </div>
+      <strong>0 <small>quán</small></strong>
+      <div class="tiers">
+        <span class="diamond">◆ 1 Kim cương</span>
+        <span class="gold">◆ 2 Vàng</span>
+      </div>
+      <small>Mạng lưới đối tác liên kết</small>
+    </article>
+  </section>
+
+  <!-- ĐỒ THỊ DOANH THU & VIỆC CẦN XỬ LÝ -->
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Xu hướng doanh thu & hoa hồng</h2>
+          <p>Đối soát tự động từ các hóa đơn ứng viên đi làm</p>
+        </div>
+        <button class="secondary">Tuần này ⌄</button>
+      </div>
+
+      <div class="legend">
+        <span><i class="legend-a"></i> Doanh thu quán</span>
+        <span><i class="legend-b"></i> Hoa hồng CaféLink (15-20%)</span>
+      </div>
+
+      <div class="line-chart">
+        <div class="yaxis">
+          <span>60M</span><span>45M</span><span>30M</span><span>15M</span><span>0</span>
+        </div>
+        <svg viewBox="0 0 500 190">
+          <path class="area" d="M 10 160 Q 90 120, 160 110 T 320 60 T 480 30 L 480 190 L 10 190 Z" />
+          <path class="line main-line" d="M 10 160 Q 90 120, 160 110 T 320 60 T 480 30" />
+          <path class="line sub-line" d="M 10 180 Q 90 150, 160 145 T 320 120 T 480 95" />
+        </svg>
+        <div class="xaxis">
+          <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Việc cần xử lý ngay</h2>
+          <p>Hóa đơn & phiên đối soát cần xác nhận</p>
+        </div>
+        <span class="pill warning">Cần chú ý</span>
+      </div>
+
+      <div class="action-list">
+        <div>
+          <span class="action-icon orange">!</span>
+          <p>
+            <b>0 hóa đơn chờ duyệt</b>
+            <small>Cần HR xác nhận ứng viên đã nhận ca</small>
+          </p>
+          <button data-view="invoices">Xem →</button>
+        </div>
+        <div>
+          <span class="action-icon blue">⇄</span>
+          <p>
+            <b>0 phiếu chờ xác nhận</b>
+            <small>Kỳ đối soát hoa hồng đối tác tháng này</small>
+          </p>
+          <button data-view="reconcile">Duyệt →</button>
+        </div>
+        <div>
+          <span class="action-icon red">◈</span>
+          <p>
+            <b>1 quán sắp hết Coin</b>
+            <small>The Coffee House dưới hạn mức ký quỹ</small>
+          </p>
+          <button data-view="wallet">Nạp →</button>
+        </div>
+      </div>
+      <a href="#invoices" data-view="invoices" class="all-link">Xem toàn bộ tác vụ →</a>
+    </section>
+  </div>
+
+  <!-- BẢNG XẾP HẠNG QUÁN -->
+  <section class="partner-panel panel">
+    <div class="panel-head">
+      <div>
+        <h2>Bảng xếp hạng đối tác quán nổi bật</h2>
+        <p>Top doanh thu và tỷ lệ tuyển dụng thành công cao nhất kỳ này</p>
+      </div>
+      <a href="#cafes" data-view="cafes" class="all-link" style="margin: 0;">Xem tất cả quán →</a>
+    </div>
+    <div class="partner-table"></div>
+  </section>
+</section>

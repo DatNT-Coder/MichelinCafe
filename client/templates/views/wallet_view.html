@@ -1,0 +1,73 @@
+<section class="view" id="wallet">
+  <div class="welcome compact">
+    <div>
+      <p class="eyebrow">TÀI CHÍNH NỀN TẢNG</p>
+      <h1>Ví Coin & Điểm tích lũy</h1>
+      <p>Quản lý số dư ký quỹ hoa hồng, lịch sử giao dịch và nạp quỹ tự động qua mã QR.</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button type="button" class="primary" data-modal="topupModal" style="padding: 10px 18px; font-size: 13px;">
+        ⚡ Nạp Coin qua mã QR
+      </button>
+    </div>
+  </div>
+
+  <!-- THẺ TỔNG QUAN SỐ DƯ -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+    <!-- Ví Coin -->
+    <div style="background: linear-gradient(135deg, #1b5e3f 0%, #296850 100%); border-radius: 14px; padding: 26px; color: #fff; box-shadow: 0 4px 15px rgba(27, 94, 63, 0.2);">
+      <span style="font-size: 11.5px; letter-spacing: 1px; opacity: 0.8; font-weight: 700;">TỔNG SỐ DƯ KÝ QUỸ</span>
+      <div style="font-size: 32px; font-weight: 700; margin: 8px 0;" id="walletCoinDisplay">0 Coin</div>
+      <p style="margin: 0; font-size: 13px; opacity: 0.85;">Dùng để trừ hoa hồng tự động khi ứng viên đi làm.</p>
+      <div style="display: flex; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px;">
+        <span>Hạn mức tối thiểu: <b>500.000 Coin</b></span>
+        <span>Cảnh báo: <b>Dưới 200.000 Coin</b></span>
+      </div>
+    </div>
+
+    <!-- Điểm Point -->
+    <div style="background: linear-gradient(135deg, #4f4175 0%, #63508e 100%); border-radius: 14px; padding: 26px; color: #fff; box-shadow: 0 4px 15px rgba(99, 80, 142, 0.2);">
+      <span style="font-size: 11.5px; letter-spacing: 1px; opacity: 0.8; font-weight: 700;">ĐIỂM THƯỞNG TÍCH LŨY</span>
+      <div style="font-size: 32px; font-weight: 700; margin: 8px 0;" id="walletPointDisplay">0 Point</div>
+      <p style="margin: 0; font-size: 13px; opacity: 0.85;">Dùng để đổi quà, voucher giảm chiết khấu.</p>
+      <div style="display: flex; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px;">
+        <span>Tỷ lệ quy đổi: <b>100 Point = 10.000đ</b></span>
+        <span>Hạn dùng: <b>31/12/2026</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUẢN LÝ TÀI CHÍNH & LỊCH SỬ GIAO DỊCH -->
+  <section class="panel" style="padding: 24px; border-radius: 12px;">
+    <div class="panel-head" style="margin-bottom: 18px;">
+      <div>
+        <h2>Lịch sử giao dịch & Quản lý tài chính</h2>
+        <p>Thống kê dòng tiền nạp quỹ, trừ hoa hồng tự động và hoàn tiền đối soát.</p>
+      </div>
+    </div>
+
+    <div class="wallet-transactions-list">
+      <div class="tr th" style="grid-template-columns: 1.2fr 1.5fr 1.2fr 1.2fr 1fr;">
+        <span>Mã giao dịch</span>
+        <span>Loại giao dịch</span>
+        <span>Biến động Coin</span>
+        <span>Số dư sau giao dịch</span>
+        <span>Thời gian</span>
+      </div>
+      <div class="tr">
+        <span style="font-weight: 600;">#TX-88219</span>
+        <span><b style="color: #1b5e3f;">Nạp quỹ qua QR Code</b></span>
+        <span><strong style="color: #1b5e3f;">+ 2.000.000 Coin</strong></span>
+        <span>13.981.000 Coin</span>
+        <span>17/08/2026 10:30</span>
+      </div>
+      <div class="tr">
+        <span style="font-weight: 600;">#TX-88218</span>
+        <span><b style="color: #b9382e;">Trừ hoa hồng tuyển dụng</b></span>
+        <span><strong style="color: #b9382e;">- 500.000 Coin</strong></span>
+        <span>11.981.000 Coin</span>
+        <span>16/08/2026 14:15</span>
+      </div>
+    </div>
+  </section>
+</section>

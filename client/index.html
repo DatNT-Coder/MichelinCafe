@@ -7,9 +7,15 @@
 
     <!-- CHẶN TRUY CẬP TRƯỚC KHI TẢI GIAO DIỆN -->
     <script>
-      if (!localStorage.getItem('cafelink-token')) {
-        window.location.replace('/login');
-      }
+        // Kiểm tra nếu không có token VÀ không đang ở trang login thì mới redirect
+        if (!localStorage.getItem('cafelink-token') && window.location.pathname !== '/login') {
+            window.location.replace('/login');
+        }
+        
+        // Ngược lại, nếu ĐÃ có token rồi mà người dùng cố tình truy cập vào trang login thì đẩy họ về trang chủ (Dashboard)
+        if (localStorage.getItem('cafelink-token') && window.location.pathname === '/login') {
+            window.location.replace('/');
+        }
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

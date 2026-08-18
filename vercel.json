@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/login", "destination": "/client/templates/login.html" },
+    { "source": "/css/(.*)", "destination": "/client/static/css/$1" },
+    { "source": "/js/(.*)", "destination": "/client/static/js/$1" },
     { "source": "/static/(.*)", "destination": "/client/static/$1" },
     { "source": "/(.*)", "destination": "/client/templates/index.html" }
   ]

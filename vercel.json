@@ -1,15 +1,9 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "server/app.py",
-      "use": "@vercel/python"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "destination": "server/app.py"
-    }
+  "rewrites": [
+    { "source": "/login", "destination": "/client/templates/login.html" },
+    { "source": "/css/(.*)", "destination": "/client/static/css/$1" },
+    { "source": "/js/(.*)", "destination": "/client/static/js/$1" },
+    { "source": "/static/(.*)", "destination": "/client/static/$1" },
+    { "source": "/(.*)", "destination": "/client/templates/index.html" }
   ]
 }

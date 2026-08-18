@@ -1,7 +1,6 @@
 {
-  "public": "client",
-  "routes": [
-    { "src": "/login", "dest": "/templates/login.html" },
-    { "src": "/(.*)", "dest": "/templates/index.html" }
+  "rewrites": [
+    { "source": "/login", "destination": "/client/templates/login.html" },
+    { "source": "/(.*)", "destination": "/client/templates/index.html" }
   ]
 }

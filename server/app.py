@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from flask import Flask, jsonify, send_from_directory, Response, render_template, request
+from flask import Flask, jsonify, send_from_directory, Response, render_template
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
@@ -24,18 +24,9 @@ PORT = int(os.getenv("PORT", "4173"))
 
 app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path="")
 
-# Kích hoạt CORS cho toàn bộ API
+# Cấu hình CORS toàn cục cho phép mọi domain gọi API và tự động handle preflight OPTIONS
 CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
-
-# Bổ sung middleware bắt và xử lý triệt để request OPTIONS (tránh lỗi 404)
-@app.before_request
-def handle_options():
-    if request.method == "OPTIONS":
-        response = Response()
-        response.headers.add("Access-Control-Allow-Origin", "*")
-        response.headers.add("Access-Control-Allow-Headers", "Content-Type,Authorization")
-        response.headers.add("Access-Control-Allow-Methods", "GET,PUT,POST,DELETE,PATCH,OPTIONS")
-        return response
+app.config['CORS_HEADERS'] = 'Content-Type'
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(cafes_bp)

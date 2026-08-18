@@ -24,7 +24,7 @@ PORT = int(os.getenv("PORT", "4173"))
 
 app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path="")
 
-# Cấu hình CORS toàn cục cho phép mọi domain gọi API và tự động handle preflight OPTIONS
+# Kích hoạt CORS đầy đủ cho phép mọi request
 CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 app.config['CORS_HEADERS'] = 'Content-Type'
 
@@ -46,19 +46,19 @@ def login_page():
 def favicon():
     return Response(status=204)
 
-# Sửa lại thành bắt đầu bằng dấu gạch chéo ( /<path:path> )
 @app.get("/<path:path>")
 def serve_static(path):
     if os.path.exists(os.path.join(STATIC_DIR, path)):
         return send_from_directory(STATIC_DIR, path)
     return jsonify({"error": "File không tồn tại"}), 404
 
+# BẮT TOÀN BỘ LỖI VÀ TRẢ VỀ CHI TIẾT CHO FRONTEND THẤY
 @app.errorhandler(Exception)
 def handle_exception(e):
     if isinstance(e, HTTPException):
-        return jsonify({"error": e.description}), e.code
+        return jsonify({"error": e.description, "trace": traceback.format_exc()}), e.code
     traceback.print_exc()
-    return jsonify({"error": f"Lỗi hệ thống: {str(e)}"}), 500
+    return jsonify({"error": f"Lỗi hệ thống chi tiết: {str(e)}", "trace": traceback.format_exc()}), 500
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=PORT, debug=os.getenv("FLASK_DEBUG") == "1")
+    app.run(host="127.0.0.1", port=PORT, debug=True)

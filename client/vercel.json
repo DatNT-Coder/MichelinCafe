@@ -1,6 +1,8 @@
 {
   "routes": [
     { "src": "/static/(.*)", "dest": "/client/static/$1" },
+    { "src": "/css/(.*)", "dest": "/client/static/css/$1" },
+    { "src": "/js/(.*)", "dest": "/client/static/js/$1" },
     { "src": "/login", "dest": "/client/templates/login.html" },
     { "src": "/(.*)", "dest": "/client/templates/index.html" }
   ]

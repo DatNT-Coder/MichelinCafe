@@ -63,201 +63,61 @@ function renderSelects() {
   }
 }
 
-// BẮT SỰ KIỆN CLICK TOÀN CỤC
+// BẮT SỰ KIỆN CLICK CHO TOÀN BỘ ỨNG DỤNG
 document.addEventListener('click', async (e) => {
-  // 1. CHUYỂN TAB VIEW (ĐẶT LÊN ĐẦU TIÊN ĐỂ ƯU TIÊN TUYỆT ĐỐI)
-  const targetView = e.target.closest('[data-view]');
-  if (targetView) {
-    e.preventDefault();
-    const id = targetView.dataset.view;
-    if (id) {
-      showView(id);
-      window.location.hash = id;
-      if (id === 'profile') loadProfile();
-      if (id === 'wallet') renderWallet();
+    // 1. CHUYỂN TAB VIEW KHI BẤM VÀO MENU
+    const targetView = e.target.closest('[data-view]');
+    if (targetView) {
+        e.preventDefault();
+        const id = targetView.dataset.view;
+        if (id) {
+            showView(id);
+            window.location.hash = id;
+            if (id === 'profile') loadProfile();
+            if (id === 'wallet') renderWallet();
+        }
+        const roleMenu = document.getElementById('roleMenu');
+        roleMenu?.classList.remove('open');
+        return;
     }
+
+    // 2. MỞ / ĐÓNG MENU USER
+    const userBtn = e.target.closest('#userMenuBtn');
     const roleMenu = document.getElementById('roleMenu');
-    roleMenu?.classList.remove('open');
-    return;
-  }
-
-  // 2. Mở/Đóng Menu User
-  const userBtn = e.target.closest('#userMenuBtn');
-  const roleMenu = document.getElementById('roleMenu');
-  if (userBtn) {
-    e.preventDefault();
-    e.stopPropagation();
-    roleMenu?.classList.toggle('open');
-    return;
-  }
-
-  if (roleMenu && !e.target.closest('#roleMenu')) {
-    roleMenu.classList.remove('open');
-  }
-
-  // 3. Nút Đăng xuất
-  if (e.target.closest('#logoutBtn')) {
-    e.preventDefault();
-    logout();
-    return;
-  }
-
-  // 4. Mở Modal Popup
-  const modalBtn = e.target.closest('[data-modal]');
-  if (modalBtn) {
-    e.preventDefault();
-    document.getElementById(modalBtn.dataset.modal)?.classList.add('open');
-    return;
-  }
-
-  // 5. Toggle hộp thêm quán trong modal HR
-  const toggleBtn = e.target.closest('#toggleAssignBoxBtn');
-  if (toggleBtn) {
-    e.preventDefault();
-    const dropdownBox = document.getElementById('quickAssignDropdownContainer');
-    if (dropdownBox) {
-      const isVisible = dropdownBox.style.display === 'block';
-      dropdownBox.style.display = isVisible ? 'none' : 'block';
-      toggleBtn.textContent = isVisible ? '＋ Thêm quán' : '✕ Đóng';
+    if (userBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        roleMenu?.classList.toggle('open');
+        return;
     }
-    return;
-  }
+    if (roleMenu && !e.target.closest('#roleMenu')) {
+        roleMenu.classList.remove('open');
+    }
 
-  // 6. Đổi trạng thái HR nhanh ngoài bảng (Có popup xác nhận)
-  const tableToggleBtn = e.target.closest('.btn-toggle-hr-status');
-  if (tableToggleBtn) {
-    e.preventDefault();
-    const hrId = tableToggleBtn.dataset.id;
-    const currentStatus = tableToggleBtn.dataset.current === 'true';
-    const nextStatus = !currentStatus;
-    const statusText = nextStatus ? 'kích hoạt lại đi làm' : 'chuyển sang đã nghỉ việc';
+    // 3. ĐĂNG XUẤT
+    if (e.target.closest('#logoutBtn')) {
+        e.preventDefault();
+        logout();
+        return;
+    }
 
-    showConfirmModal(
-      'Xác nhận trạng thái nhân sự',
-      `Bạn có muốn ${statusText} cho nhân sự HR này không?`,
-      async () => {
-        try {
-          const res = await api(`/api/hrs/${hrId}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ isActive: nextStatus }),
-          });
-          await loadData();
-          notify(res.message || 'Đã cập nhật trạng thái nhân sự!');
-        } catch (err) {
-          notify(err.message);
-        }
-      },
-      !nextStatus
-    );
-    return;
-  }
+    // 4. MỞ MODAL POPUP
+    const modalBtn = e.target.closest('[data-modal]');
+    if (modalBtn) {
+        e.preventDefault();
+        const modalId = modalBtn.dataset.modal;
+        document.getElementById(modalId)?.classList.add('open');
+        return;
+    }
 
-  // 7. Đổi trạng thái HR bên trong Modal chi tiết (Có popup xác nhận)
-  const toggleStatusBtn = e.target.closest('#toggleHrActiveBtn');
-  if (toggleStatusBtn) {
-    e.preventDefault();
-    const hrId = toggleStatusBtn.dataset.hrId;
-    const currentStatus = toggleStatusBtn.dataset.currentStatus === 'true';
-    const nextStatus = !currentStatus;
-    const statusText = nextStatus ? 'kích hoạt lại đi làm' : 'chuyển sang đã nghỉ việc';
-
-    showConfirmModal(
-      'Xác nhận trạng thái nhân sự',
-      `Bạn có muốn ${statusText} cho nhân sự HR này không?`,
-      async () => {
-        try {
-          const res = await api(`/api/hrs/${hrId}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ isActive: nextStatus }),
-          });
-          await loadData();
-          showHrQuickDetail(hrId);
-          notify(res.message || 'Đã cập nhật trạng thái nhân sự!');
-        } catch (err) {
-          notify(err.message);
-        }
-      },
-      !nextStatus
-    );
-    return;
-  }
-
-  // 8. Xem nhanh chi tiết Quán Cafe khi bấm nút Xem hoặc dòng
-  const viewCafeBtn = e.target.closest('.btn-view-cafe') || e.target.closest('[data-quick-cafe]');
-  if (viewCafeBtn && !e.target.closest('[data-cafe-action]')) {
-    e.preventDefault();
-    const cafeId = viewCafeBtn.dataset.id || viewCafeBtn.dataset.quickCafe || viewCafeBtn.closest('[data-cafe-id]')?.dataset.cafeId;
-    if (cafeId) showCafeQuickDetail(cafeId);
-    return;
-  }
-
-  // 9. Xem nhanh chi tiết Nhân sự HR khi bấm nút Xem
-  const viewHrBtn = e.target.closest('.btn-view-hr') || e.target.closest('[data-quick-hr]');
-  if (viewHrBtn) {
-    e.preventDefault();
-    const hrId = viewHrBtn.dataset.id || viewHrBtn.dataset.quickHr || viewHrBtn.closest('[data-hr-id]')?.dataset.hrId;
-    if (hrId) showHrQuickDetail(hrId);
-    return;
-  }
-
-  // 10. Kích hoạt / Tạm dừng quán (Có popup xác nhận)
-  const toggleCafe = e.target.closest('[data-cafe-action="toggle-status"]');
-  if (toggleCafe) {
-    e.preventDefault();
-    const current = toggleCafe.dataset.current;
-    const nextStatus = current === 'active' ? 'paused' : 'active';
-    const actionName = nextStatus === 'active' ? 'kích hoạt hợp tác' : 'tạm dừng hợp tác';
-
-    showConfirmModal(
-      'Xác nhận thay đổi đối tác',
-      `Bạn có chắc chắn muốn ${actionName} với quán cafe này không?`,
-      async () => {
-        try {
-          await api(`/api/cafes/${toggleCafe.dataset.id}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: nextStatus }),
-          });
-          await loadData();
-          notify(`Đã cập nhật trạng thái quán thành công!`);
-        } catch (err) {
-          notify(err.message);
-        }
-      },
-      nextStatus === 'paused'
-    );
-    return;
-  }
-
-  // 11. Duyệt / Từ chối hóa đơn (Có popup xác nhận)
-  const invoiceAction = e.target.closest('[data-invoice-action]');
-  if (invoiceAction) {
-    e.preventDefault();
-    const status = invoiceAction.dataset.invoiceAction;
-    const isApprove = status === 'approved';
-    const actionTitle = isApprove ? 'Duyệt hóa đơn ứng viên' : 'Từ chối hóa đơn';
-    const actionDesc = isApprove 
-      ? 'Hành động này sẽ tiến hành trừ Coin trong ví của quán. Bạn có chắc chắn muốn duyệt?' 
-      : 'Bạn có chắc chắn muốn từ chối hóa đơn này không?';
-
-    showConfirmModal(
-      actionTitle,
-      actionDesc,
-      async () => {
-        try {
-          await api(`/api/invoices/${invoiceAction.dataset.id}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status }),
-          });
-          await loadData();
-          notify(isApprove ? 'Đã duyệt hóa đơn & trừ Coin thành công!' : 'Đã từ chối hóa đơn!');
-        } catch (err) {
-          notify(err.message);
-        }
-      },
-      !isApprove
-    );
-    return;
-  }
+    // 5. ĐÓNG MODAL KHI BẤM NÚT ĐÓNG HOẶC RA NGOÀI BACKDROP
+    if (e.target.classList.contains('close') || e.target.classList.contains('modal-backdrop')) {
+        e.preventDefault();
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+            backdrop.classList.remove('open');
+        });
+        return;
+    }
 });
 
 // Lắng nghe thay đổi hash trên URL

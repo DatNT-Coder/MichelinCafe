@@ -46,7 +46,8 @@ def login_page():
 def favicon():
     return Response(status=204)
 
-@app.get("<path:path>")
+# Sửa lại thành bắt đầu bằng dấu gạch chéo ( /<path:path> )
+@app.get("/<path:path>")
 def serve_static(path):
     if os.path.exists(os.path.join(STATIC_DIR, path)):
         return send_from_directory(STATIC_DIR, path)

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from flask import Flask, jsonify, send_from_directory, Response, render_template
+from flask import Flask, jsonify, send_from_directory, Response, render_template, request
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
@@ -14,20 +14,28 @@ from routes.hrs import hrs_bp
 from routes.invoices import invoices_bp
 from routes.wallet import wallet_bp
 
-# Xác định đường dẫn trỏ từ thư mục server ra ngoài thư mục client
-BASE_DIR = os.path.dirname(os.path.abspath(__file__)) # Thư mục server
-ROOT_DIR = os.path.dirname(BASE_DIR)                # Thư mục gốc dự án (Quán cafe)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(BASE_DIR)
 
 TEMPLATE_DIR = os.path.join(ROOT_DIR, "client", "templates")
 STATIC_DIR = os.path.join(ROOT_DIR, "client", "static")
 
 PORT = int(os.getenv("PORT", "4173"))
 
-# Cấu hình Flask nhận thư mục templates và static từ thư mục client
 app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path="")
 
-# Cấu hình CORS cho phép Vercel gọi API sang Render
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+# Kích hoạt CORS cho toàn bộ API
+CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+
+# Bổ sung middleware bắt và xử lý triệt để request OPTIONS (tránh lỗi 404)
+@app.before_request
+def handle_options():
+    if request.method == "OPTIONS":
+        response = Response()
+        response.headers.add("Access-Control-Allow-Origin", "*")
+        response.headers.add("Access-Control-Allow-Headers", "Content-Type,Authorization")
+        response.headers.add("Access-Control-Allow-Methods", "GET,PUT,POST,DELETE,PATCH,OPTIONS")
+        return response
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(cafes_bp)
@@ -35,28 +43,23 @@ app.register_blueprint(hrs_bp)
 app.register_blueprint(invoices_bp)
 app.register_blueprint(wallet_bp)
 
-
 @app.get("/")
 def home():
     return render_template("index.html")
-
 
 @app.get("/login")
 def login_page():
     return render_template("login.html")
 
-
 @app.get("/favicon.ico")
 def favicon():
     return Response(status=204)
 
-
-@app.get("/<path:path>")
+@app.get("<path:path>")
 def serve_static(path):
     if os.path.exists(os.path.join(STATIC_DIR, path)):
         return send_from_directory(STATIC_DIR, path)
     return jsonify({"error": "File không tồn tại"}), 404
-
 
 @app.errorhandler(Exception)
 def handle_exception(e):
@@ -64,7 +67,6 @@ def handle_exception(e):
         return jsonify({"error": e.description}), e.code
     traceback.print_exc()
     return jsonify({"error": f"Lỗi hệ thống: {str(e)}"}), 500
-
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=PORT, debug=os.getenv("FLASK_DEBUG") == "1")

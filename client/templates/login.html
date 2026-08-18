@@ -437,18 +437,38 @@
         notify(`Đã điền tài khoản mẫu: ${email}`);
       }
 
-      async function safeFetchJson(url, options = {}) {
-        const res = await fetch(url, options);
+      const getApiUrl = (path) => {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const baseUrl = isLocal ? '' : 'https://michelinkcafe.onrender.com';
+    return path.startsWith('http') ? path : `${baseUrl}${path}`;
+};
+
+async function safeFetchJson(url, options = {}) {
+    try {
+        const targetUrl = getApiUrl(url);
+        const res = await fetch(targetUrl, options);
         const text = await res.text();
+        
+        let json = {};
         try {
-          const json = JSON.parse(text);
-          if (!res.ok) throw new Error(json.error || `Lỗi máy chủ (${res.status})`);
-          return json;
-        } catch (e) {
-          if (!res.ok) throw new Error(`Lỗi ${res.status}: Không gọi được API`);
-          throw new Error('Dữ liệu máy chủ trả về không hợp lệ');
+            json = JSON.parse(text);
+        } catch (parseErr) {
+            // Nếu server trả về HTML hoặc chữ thuần (lỗi 500 từ server)
+            throw new Error(`Lỗi máy chủ (${res.status}): ${text.slice(0, 100)}`);
         }
-      }
+
+        if (!res.ok) {
+            throw new Error(json.error || `Lỗi hệ thống (${res.status})`);
+        }
+        return json;
+    } catch (networkErr) {
+        // Bắt lỗi khi mất mạng hoặc bị CORS chặn hoàn toàn
+        if (networkErr.message.includes('Failed to fetch') || networkErr.message.includes('NetworkError')) {
+            throw new Error('Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra lại mạng hoặc trạng thái Server.');
+        }
+        throw networkErr;
+    }
+}
 
       function switchForm(activeWrapId) {
         document.querySelectorAll('.form-wrapper').forEach(w => w.classList.remove('active'));
@@ -471,7 +491,7 @@
         btn.textContent = 'Đang kiểm tra...';
 
         try {
-          const data = await safeFetchJson('https://michelinkafe.onrender.com/api/auth/login', {
+          const data = await safeFetchJson('https://michelinkcafe.onrender.com/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),

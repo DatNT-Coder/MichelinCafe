@@ -23,30 +23,25 @@ STATIC_DIR = os.path.join(ROOT_DIR, "client", "static")
 PORT = int(os.getenv("PORT", "4173"))
 
 app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path="")
+
+# Bật CORS cấu hình mở toàn diện cho toàn bộ các route /api/*
 CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
-# GẮN TRỰC TIẾP CORS HEADERS VÀO MỌI RESPONSE ĐỂ KHÔNG BAO GIỜ BỊ CHẶN
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization,X-Requested-With"
-    response.headers["Access-Control-Allow-Methods"] = "GET,PUT,POST,DELETE,PATCH,OPTIONS"
-    return response
-
-@app.before_request
-def handle_preflight():
-    if request.method == "OPTIONS":
-        res = Response()
-        res.headers["Access-Control-Allow-Origin"] = "*"
-        res.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization,X-Requested-With"
-        res.headers["Access-Control-Allow-Methods"] = "GET,PUT,POST,DELETE,PATCH,OPTIONS"
-        return res, 200
-
+# ĐĂNG KÝ BLUEPRINTS TRƯỚC
 app.register_blueprint(auth_bp)
 app.register_blueprint(cafes_bp)
 app.register_blueprint(hrs_bp)
 app.register_blueprint(invoices_bp)
 app.register_blueprint(wallet_bp)
+
+# BẮT MỌI REQUEST OPTIONS CHO TẤT CẢ CÁC ĐƯỜNG DẪN ĐỂ KHÔNG BAO GIỜ BỊ 404
+@app.route('/api/<path:subpath>', methods=['OPTIONS'])
+def handle_api_options(subpath):
+    response = Response()
+    response.headers.add("Access-Control-Allow-Origin", "*")
+    response.headers.add("Access-Control-Allow-Headers", "Content-Type,Authorization")
+    response.headers.add("Access-Control-Allow-Methods", "GET,PUT,POST,DELETE,PATCH,OPTIONS")
+    return response, 200
 
 @app.get("/")
 def home():

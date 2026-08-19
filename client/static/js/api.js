@@ -1,8 +1,8 @@
 import { state } from './state.js';
 
-// Tự động nhận diện môi trường: Nếu chạy máy nhà thì dùng Local, lên mạng thì dùng Render
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const API_BASE_URL = isLocal ? '' : 'https://michelincafe.onrender.com';
+// Frontend và backend Flask giờ chạy chung 1 domain (Vercel), nên luôn
+// gọi API bằng đường dẫn tương đối. Không cần domain riêng cho API nữa.
+const API_BASE_URL = '';
 
 export async function api(path, options = {}) {
     const headers = { ...(options.headers || {}) };

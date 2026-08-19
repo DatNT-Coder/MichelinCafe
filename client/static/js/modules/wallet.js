@@ -19,6 +19,6 @@ export async function renderWallet() {
     console.error("Lỗi tải ví cá nhân:", e);
   }
 
-  if (coinDisplay) coinDisplay.textContent = `${new Intl.NumberFormat('vi-VN').format(Math.round(totalCoin))} Coin`;
+  if (coinDisplay) coinDisplay.textContent = typeof vnd === 'function' ? vnd(totalCoin) : `${new Intl.NumberFormat('vi-VN').format(Math.round(totalCoin))}đ`;
   if (pointDisplay) pointDisplay.textContent = `${new Intl.NumberFormat('vi-VN').format(Math.round(totalPoint))} Point`;
 }

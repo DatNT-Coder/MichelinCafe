@@ -3,9 +3,6 @@
     { "src": "server/app.py", "use": "@vercel/python" }
   ],
   "routes": [
-    { "src": "/css/(.*)", "dest": "/client/static/css/$1" },
-    { "src": "/js/(.*)", "dest": "/client/static/js/$1" },
-    { "src": "/static/(.*)", "dest": "/client/static/$1" },
     { "src": "/(.*)", "dest": "server/app.py" }
   ]
 }

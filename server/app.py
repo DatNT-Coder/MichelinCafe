@@ -1,8 +1,14 @@
 import os
+import sys
 import traceback
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Thêm thư mục chứa app.py (server/) vào sys.path để Python tìm được
+# module 'routes' khi chạy trên Vercel (entry point chạy từ gốc project,
+# không phải từ trong thư mục server/ như lúc chạy local).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from flask import Flask, jsonify, send_from_directory, Response, render_template, request
 from flask_cors import CORS

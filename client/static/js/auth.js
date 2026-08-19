@@ -51,6 +51,13 @@ document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
       notify(data.message);
       switchForm('twoFactorWrap');
       document.getElementById('otpCode').focus();
+      return;
+    }
+
+    // Case còn lại: lần đầu đăng nhập, tài khoản chưa có mật khẩu
+    if (data.requireSetPassword) {
+      notify(data.message || 'Vui lòng thiết lập mật khẩu cho lần đầu đăng nhập.');
+      openSetPasswordOverlay(data.tempToken, data.email, data.fullName);
     }
   } catch (err) {
     notify(err.message);
@@ -59,6 +66,73 @@ document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
     btn.textContent = 'Đăng nhập ngay →';
   }
 });
+
+// 1.5. Overlay thiết lập mật khẩu cho lần đầu đăng nhập (requireSetPassword)
+function openSetPasswordOverlay(tempToken, email, fullName) {
+  // Tránh tạo trùng nếu overlay đã tồn tại
+  document.getElementById('setPasswordOverlay')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'setPasswordOverlay';
+  overlay.style.cssText = `
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center; z-index: 9999;
+  `;
+  overlay.innerHTML = `
+    <div style="background:#fff; border-radius:12px; padding:28px; max-width:380px; width:90%; box-shadow:0 12px 40px rgba(0,0,0,0.2);">
+      <h3 style="margin:0 0 6px;">Thiết lập mật khẩu</h3>
+      <p style="margin:0 0 16px; font-size:13px; color:#66756d;">
+        Chào ${fullName || ''}, đây là lần đầu bạn đăng nhập (${email}). Vui lòng tạo mật khẩu mới để tiếp tục.
+      </p>
+      <form id="setPasswordForm">
+        <input type="password" id="spNewPassword" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" required minlength="6"
+          style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;" />
+        <input type="password" id="spConfirmPassword" placeholder="Xác nhận mật khẩu" required minlength="6"
+          style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;" />
+        <button type="submit" id="spSubmitBtn"
+          style="width:100%; padding:10px; background:#1f6d50; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">
+          Xác nhận & Đăng nhập
+        </button>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const newPassword = document.getElementById('spNewPassword').value;
+    const confirmPassword = document.getElementById('spConfirmPassword').value;
+    const submitBtn = document.getElementById('spSubmitBtn');
+
+    if (newPassword !== confirmPassword) {
+      notify('Mật khẩu xác nhận không khớp!');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang xử lý...';
+
+    try {
+      const res = await fetch('/api/auth/first-login-set-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tempToken, newPassword, confirmPassword }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Thiết lập mật khẩu thất bại');
+
+      localStorage.setItem('cafelink-token', result.accessToken);
+      localStorage.setItem('cafelink-user', JSON.stringify(result.user));
+      localStorage.setItem('cafelink-role', result.user.role);
+      notify(result.message || 'Thiết lập mật khẩu thành công!');
+      setTimeout(() => window.location.replace('/'), 300);
+    } catch (err) {
+      notify(err.message);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Xác nhận & Đăng nhập';
+    }
+  });
+}
 
 // 2. Submit 2FA
 document.getElementById('twoFaForm')?.addEventListener('submit', async (e) => {

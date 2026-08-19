@@ -1,21 +1,11 @@
-<!doctype html>
-<html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CaféLink – Đối tác & Quản trị</title>
-    <link rel="stylesheet" href="/static/css/style.css" />
-  </head>
-  <body class="role-admin">
-    <div class="shell">
-      <!-- Sidebar & Header chuẩn -->
-      <main style="margin-left: 0; width: 100%; padding: 20px;">
-        <div id="app-container">
-          <!-- Nội dung tải tự động qua app.js -->
-          <h2>Đang tải hệ thống CaféLink...</h2>
-        </div>
-      </main>
-    </div>
-    <script type="module" src="/static/js/app.js"></script>
-  </body>
-</html>
+{% extends 'base.html' %}
+
+{% block content %}
+  {% include 'views/dashboard_view.html' %}
+  {% include 'views/cafes_view.html' %}
+  {% include 'views/hrs_view.html' %}
+  {% include 'views/invoices_view.html' %}
+  {% include 'views/reconcile_view.html' %}
+  {% include 'views/wallet_view.html' %}
+  {% include 'views/profile_view.html' %}
+{% endblock %}

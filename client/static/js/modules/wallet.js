@@ -55,7 +55,7 @@ async function renderCashflowChart(days = 7) {
 
   let Chart;
   try {
-    ({ Chart } = await import('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/+esm'));
+    ({ default: Chart } = await import('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/auto/+esm'));
   } catch (e) {
     console.error('Không tải được thư viện biểu đồ:', e);
     return;
@@ -65,7 +65,15 @@ async function renderCashflowChart(days = 7) {
   const inData = data.map((d) => Number(d.total_in));
   const outData = data.map((d) => Number(d.total_out));
 
-  if (chartInstance) chartInstance.destroy();
+  // Dọn canvas triệt để trước khi vẽ mới - dùng cả biến nội bộ lẫn API
+  // tra cứu của Chart.js để tránh lỗi "Canvas is already in use" nếu có
+  // instance cũ chưa được dọn đúng cách (VD: do lỗi ở lần render trước).
+  if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
+  }
+  const existing = Chart.getChart ? Chart.getChart(canvas) : null;
+  if (existing) existing.destroy();
 
   chartInstance = new Chart(canvas, {
     type: 'bar',

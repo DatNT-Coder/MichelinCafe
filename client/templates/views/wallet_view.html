@@ -5,7 +5,15 @@
       <h1>Ví Coin & Điểm tích lũy</h1>
       <p>Quản lý số dư ký quỹ hoa hồng, lịch sử giao dịch và nạp quỹ tự động qua mã QR.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button type="button" data-modal="pinModal" title="Cài đặt / đổi mã PIN giao dịch"
+        style="padding: 10px 14px; font-size: 13px; background: transparent; border: 1px solid #d8ded9; border-radius: 8px; cursor: pointer; color: #445048;">
+        🔒 Mã PIN
+      </button>
+      <button type="button" data-modal="transferModal"
+        style="padding: 10px 18px; font-size: 13px; background: #fff; border: 1px solid #1b5e3f; color: #1b5e3f; border-radius: 8px; cursor: pointer; font-weight: 600;">
+        🔁 Chuyển tiền nội bộ
+      </button>
       <button type="button" class="primary" data-modal="topupModal" style="padding: 10px 18px; font-size: 13px;">
         ⚡ Nạp tiền qua mã QR
       </button>
@@ -54,19 +62,8 @@
         <span>Số dư sau giao dịch</span>
         <span>Thời gian</span>
       </div>
-      <div class="tr">
-        <span style="font-weight: 600;">#TX-88219</span>
-        <span><b style="color: #1b5e3f;">Nạp quỹ qua QR Code</b></span>
-        <span><strong style="color: #1b5e3f;">+ 2.000.000đ</strong></span>
-        <span>13.981.000đ</span>
-        <span>17/08/2026 10:30</span>
-      </div>
-      <div class="tr">
-        <span style="font-weight: 600;">#TX-88218</span>
-        <span><b style="color: #b9382e;">Trừ hoa hồng tuyển dụng</b></span>
-        <span><strong style="color: #b9382e;">- 500.000đ</strong></span>
-        <span>11.981.000đ</span>
-        <span>16/08/2026 14:15</span>
+      <div id="walletTransactionsList" class="wallet-transactions-list-body">
+        <div class="tr" style="justify-content: center; color: #8a978f;">Đang tải lịch sử giao dịch...</div>
       </div>
     </div>
   </section>

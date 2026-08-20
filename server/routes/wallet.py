@@ -4,6 +4,11 @@ import os
 
 wallet_bp = Blueprint("wallet", __name__)
 
+# Hạn mức chuyển tiền nội bộ - có thể chỉnh qua biến môi trường trên Vercel
+# mà không cần deploy lại code.
+TRANSFER_MAX_PER_TX = float(os.getenv("TRANSFER_MAX_PER_TX", "5000000"))       # 5 triệu / lần
+TRANSFER_DAILY_LIMIT = float(os.getenv("TRANSFER_DAILY_LIMIT", "20000000"))    # 20 triệu / ngày
+
 # 1. API Nạp Coin vào ví cá nhân (Khi user bấm "Tôi đã chuyển khoản xong")
 @wallet_bp.post("/api/wallets/<user_id>/top-up")
 @authenticate
@@ -160,3 +165,274 @@ def get_my_wallet():
             w = cur.fetchone()
             conn.commit()
         return json_res(w)
+
+
+# 3b. Lấy lịch sử giao dịch của ví cá nhân đang đăng nhập (kèm tên người
+#     đối ứng nếu là giao dịch chuyển tiền nội bộ)
+@wallet_bp.get("/api/wallets/me/transactions")
+@authenticate
+def get_my_wallet_transactions():
+    user_id = request.user["sub"]
+    limit = min(int(request.args.get("limit", 20)), 100)
+
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM wallets WHERE user_id = %s", [user_id])
+        w = cur.fetchone()
+        if not w:
+            return json_res([])
+
+        cur.execute(
+            """
+            SELECT wt.id, wt.kind, wt.coin_amount, wt.balance_after, wt.note, wt.created_at,
+                   cu.full_name AS counterparty_name
+            FROM wallet_transactions wt
+            LEFT JOIN users cu ON cu.id = wt.counterparty_user_id
+            WHERE wt.wallet_id = %s
+            ORDER BY wt.created_at DESC
+            LIMIT %s
+            """,
+            [w["id"], limit],
+        )
+        return json_res(cur.fetchall())
+
+
+# ============================================================
+# 4. CHUYỂN TIỀN NỘI BỘ GIỮA CÁC USER (HR <-> Quán đã được phân công)
+# ============================================================
+
+# 4a. Lấy danh bạ - danh sách người có thể chuyển tiền tới, dựa theo
+#     quan hệ phân công trong bảng hr_assignments.
+@wallet_bp.get("/api/wallets/contacts")
+@authenticate
+def get_transfer_contacts():
+    role = request.user.get("role")
+    my_id = request.user["sub"]
+
+    with get_conn() as conn, conn.cursor() as cur:
+        if role == "hr":
+            # HR chuyển tiền cho các quán mình đang phụ trách
+            cur.execute(
+                """
+                SELECT DISTINCT u.id, u.full_name, u.email, c.name AS cafe_name
+                FROM hr_assignments ha
+                JOIN cafes c ON c.id = ha.cafe_id
+                JOIN users u ON u.cafe_id = c.id AND u.role = 'partner'
+                WHERE ha.hr_user_id = %s
+                  AND (ha.ends_on IS NULL OR ha.ends_on >= CURRENT_DATE)
+                ORDER BY u.full_name
+                """,
+                [my_id],
+            )
+        elif role == "partner":
+            # Chủ quán chuyển tiền cho các HR đang phụ trách quán mình
+            cur.execute(
+                """
+                SELECT DISTINCT u.id, u.full_name, u.email, NULL AS cafe_name
+                FROM hr_assignments ha
+                JOIN users u ON u.id = ha.hr_user_id
+                WHERE ha.cafe_id = %s
+                  AND (ha.ends_on IS NULL OR ha.ends_on >= CURRENT_DATE)
+                ORDER BY u.full_name
+                """,
+                [request.user.get("cafeId")],
+            )
+        elif role == "admin":
+            # Admin có thể chuyển cho bất kỳ ai (vai trò giám sát toàn hệ thống)
+            cur.execute(
+                "SELECT id, full_name, email, NULL AS cafe_name FROM users WHERE id != %s AND is_active = TRUE ORDER BY full_name",
+                [my_id],
+            )
+        else:
+            return json_res([])
+
+        return json_res(cur.fetchall())
+
+
+# 4b. Thiết lập / đổi mã PIN giao dịch (6 chữ số, tách biệt mật khẩu đăng nhập)
+@wallet_bp.post("/api/wallets/set-pin")
+@authenticate
+def set_transaction_pin():
+    data = request.get_json(silent=True) or {}
+    new_pin = str(data.get("newPin") or "").strip()
+    current_pin = str(data.get("currentPin") or "").strip()
+
+    if not new_pin.isdigit() or len(new_pin) != 6:
+        return bad("Mã PIN phải gồm đúng 6 chữ số")
+
+    my_id = request.user["sub"]
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT transaction_pin_hash FROM users WHERE id = %s", [my_id])
+        row = cur.fetchone()
+
+        # Nếu đã từng thiết lập PIN, bắt buộc nhập đúng PIN cũ mới cho đổi
+        if row and row["transaction_pin_hash"]:
+            cur.execute(
+                "SELECT (transaction_pin_hash = crypt(%s, transaction_pin_hash)) AS ok FROM users WHERE id = %s",
+                [current_pin, my_id],
+            )
+            check = cur.fetchone()
+            if not check or not check["ok"]:
+                return bad("Mã PIN hiện tại không đúng", 401)
+
+        cur.execute(
+            "UPDATE users SET transaction_pin_hash = crypt(%s, gen_salt('bf')) WHERE id = %s",
+            [new_pin, my_id],
+        )
+        audit(cur, my_id, "set_transaction_pin", "user", my_id)
+        conn.commit()
+
+    return json_res({"message": "Đã thiết lập mã PIN giao dịch thành công"})
+
+
+# 4c. Chuyển tiền nội bộ - ghi sổ kép, khóa hàng chờ chống race condition,
+#     chống gửi trùng lặp (idempotency), kiểm tra hạn mức ngày.
+@wallet_bp.post("/api/wallets/transfer")
+@authenticate
+def transfer_money():
+    data = request.get_json(silent=True) or {}
+    to_user_id = data.get("toUserId")
+    amount = float(data.get("amount") or 0)
+    pin = str(data.get("pin") or "").strip()
+    note = (data.get("note") or "").strip()
+    transfer_ref_id = data.get("transferRefId")  # UUID do client sinh - chống gửi trùng khi bấm 2 lần
+
+    my_id = request.user["sub"]
+
+    if not to_user_id:
+        return bad("Vui lòng chọn người nhận")
+    if str(to_user_id) == str(my_id):
+        return bad("Không thể tự chuyển tiền cho chính mình")
+    if amount <= 0:
+        return bad("Số tiền chuyển phải lớn hơn 0")
+    if amount > TRANSFER_MAX_PER_TX:
+        return bad(f"Số tiền vượt quá hạn mức mỗi lần chuyển ({TRANSFER_MAX_PER_TX:,.0f}đ)")
+    if not transfer_ref_id:
+        return bad("Thiếu mã tham chiếu giao dịch (transferRefId)")
+
+    with get_conn() as conn, conn.cursor() as cur:
+        # ---- Chống gửi trùng lặp: nếu transferRefId này đã xử lý rồi thì trả kết quả cũ ----
+        cur.execute("SELECT id FROM wallet_transactions WHERE transfer_ref_id = %s LIMIT 1", [transfer_ref_id])
+        if cur.fetchone():
+            return json_res({"message": "Giao dịch đã được xử lý trước đó", "duplicate": True})
+
+        # ---- Xác thực mã PIN giao dịch ----
+        cur.execute("SELECT transaction_pin_hash FROM users WHERE id = %s", [my_id])
+        pin_row = cur.fetchone()
+        if not pin_row or not pin_row["transaction_pin_hash"]:
+            return bad("Bạn chưa thiết lập mã PIN giao dịch. Vui lòng thiết lập trước khi chuyển tiền.", 400)
+
+        cur.execute(
+            "SELECT (transaction_pin_hash = crypt(%s, transaction_pin_hash)) AS ok FROM users WHERE id = %s",
+            [pin, my_id],
+        )
+        check = cur.fetchone()
+        if not check or not check["ok"]:
+            return bad("Mã PIN không đúng", 401)
+
+        # ---- Xác nhận người nhận tồn tại ----
+        cur.execute("SELECT id, role, cafe_id, full_name FROM users WHERE id = %s AND is_active = TRUE", [to_user_id])
+        receiver = cur.fetchone()
+        if not receiver:
+            return bad("Người nhận không tồn tại hoặc đã ngừng hoạt động", 404)
+
+        # ---- Xác nhận quan hệ hợp lệ (admin được miễn kiểm tra) ----
+        my_role = request.user.get("role")
+        if my_role != "admin":
+            valid_relation = False
+            if my_role == "hr" and receiver["role"] == "partner":
+                cur.execute(
+                    """
+                    SELECT 1 FROM hr_assignments
+                    WHERE hr_user_id = %s AND cafe_id = %s
+                      AND (ends_on IS NULL OR ends_on >= CURRENT_DATE)
+                    """,
+                    [my_id, receiver["cafe_id"]],
+                )
+                valid_relation = cur.fetchone() is not None
+            elif my_role == "partner" and receiver["role"] == "hr":
+                cur.execute(
+                    """
+                    SELECT 1 FROM hr_assignments
+                    WHERE hr_user_id = %s AND cafe_id = %s
+                      AND (ends_on IS NULL OR ends_on >= CURRENT_DATE)
+                    """,
+                    [receiver["id"], request.user.get("cafeId")],
+                )
+                valid_relation = cur.fetchone() is not None
+
+            if not valid_relation:
+                return bad("Không được phép chuyển tiền cho người dùng này", 403)
+
+        # ---- Lấy / tạo ví của cả 2 bên ----
+        def get_or_create_wallet(user_id):
+            cur.execute("SELECT * FROM wallets WHERE user_id = %s", [user_id])
+            w = cur.fetchone()
+            if not w:
+                cur.execute(
+                    "INSERT INTO wallets(user_id, coin_balance, point_balance) VALUES(%s, 0, 0) RETURNING *",
+                    [user_id],
+                )
+                w = cur.fetchone()
+            return w
+
+        sender_wallet = get_or_create_wallet(my_id)
+        receiver_wallet = get_or_create_wallet(to_user_id)
+
+        # ---- Khóa cả 2 ví theo thứ tự ID cố định để tránh deadlock khi có
+        #      giao dịch ngược chiều chạy đồng thời ----
+        for wid in sorted([sender_wallet["id"], receiver_wallet["id"]]):
+            cur.execute("SELECT id FROM wallets WHERE id = %s FOR UPDATE", [wid])
+
+        # Đọc lại số dư mới nhất SAU KHI đã khóa (tránh dùng số liệu cũ)
+        cur.execute("SELECT * FROM wallets WHERE id = %s", [sender_wallet["id"]])
+        sender_wallet = cur.fetchone()
+        cur.execute("SELECT * FROM wallets WHERE id = %s", [receiver_wallet["id"]])
+        receiver_wallet = cur.fetchone()
+
+        if float(sender_wallet["coin_balance"]) < amount:
+            return bad("Số dư ví không đủ để thực hiện giao dịch")
+
+        # ---- Kiểm tra hạn mức chuyển khoản trong ngày ----
+        cur.execute(
+            """
+            SELECT COALESCE(SUM(ABS(coin_amount)), 0) AS total
+            FROM wallet_transactions
+            WHERE wallet_id = %s AND kind = 'transfer_out' AND created_at::date = CURRENT_DATE
+            """,
+            [sender_wallet["id"]],
+        )
+        spent_today = float(cur.fetchone()["total"])
+        if spent_today + amount > TRANSFER_DAILY_LIMIT:
+            remain = max(TRANSFER_DAILY_LIMIT - spent_today, 0)
+            return bad(f"Vượt hạn mức chuyển khoản trong ngày. Còn lại có thể chuyển: {remain:,.0f}đ")
+
+        # ---- Ghi sổ kép: trừ bên gửi, cộng bên nhận ----
+        new_sender_balance = float(sender_wallet["coin_balance"]) - amount
+        new_receiver_balance = float(receiver_wallet["coin_balance"]) + amount
+
+        cur.execute("UPDATE wallets SET coin_balance = %s, updated_at = now() WHERE id = %s",
+                    [new_sender_balance, sender_wallet["id"]])
+        cur.execute("UPDATE wallets SET coin_balance = %s, updated_at = now() WHERE id = %s",
+                    [new_receiver_balance, receiver_wallet["id"]])
+
+        cur.execute(
+            """
+            INSERT INTO wallet_transactions(wallet_id, kind, coin_amount, balance_after, note, transfer_ref_id, counterparty_user_id)
+            VALUES(%s, 'transfer_out', %s, %s, %s, %s, %s)
+            """,
+            [sender_wallet["id"], -amount, new_sender_balance,
+             note or f"Chuyển tiền cho {receiver['full_name']}", transfer_ref_id, to_user_id],
+        )
+        cur.execute(
+            """
+            INSERT INTO wallet_transactions(wallet_id, kind, coin_amount, balance_after, note, transfer_ref_id, counterparty_user_id)
+            VALUES(%s, 'transfer_in', %s, %s, %s, %s, %s)
+            """,
+            [receiver_wallet["id"], amount, new_receiver_balance,
+             note or f"Nhận tiền từ {request.user.get('name')}", transfer_ref_id, my_id],
+        )
+
+        audit(cur, my_id, "transfer_money", "wallet_transaction", None, {"to": to_user_id, "amount": amount})
+        conn.commit()
+
+    return json_res({"message": "Chuyển tiền thành công", "newBalance": new_sender_balance})

@@ -343,3 +343,74 @@
     observer.observe(topupModal, { attributes: true, attributeFilter: ["class"] });
   });
 </script>
+
+<!-- ============================================================ -->
+<!-- MODAL: Chuyển tiền nội bộ                                     -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="transferModal">
+  <div class="modal" style="max-width: 420px;">
+    <button type="button" class="close" style="float: right; background: none; border: none; font-size: 20px; cursor: pointer;">×</button>
+    <div style="font-size: 22px; font-family: 'Playfair Display', serif; margin-bottom: 4px; color: var(--ink);">Chuyển tiền nội bộ</div>
+    <p style="margin: 0 0 18px; font-size: 13px; color: #66756d;">
+      Chuyển tiền trực tiếp cho đối tác trong hệ thống CaféLink.
+    </p>
+
+    <form id="transferForm">
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Người nhận</label>
+      <select id="transferToUserId" required
+        style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+        <option value="">-- Đang tải danh bạ... --</option>
+      </select>
+
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Số tiền (VNĐ)</label>
+      <input type="number" id="transferAmount" min="1000" step="1000" required placeholder="VD: 500000"
+        style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;" />
+
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Ghi chú (không bắt buộc)</label>
+      <input type="text" id="transferNote" placeholder="VD: Ứng lương HR tháng 8"
+        style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;" />
+
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Mã PIN giao dịch (6 số)</label>
+      <input type="password" id="transferPin" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="••••••"
+        style="width:100%; padding:10px; margin-bottom:18px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; letter-spacing: 4px;" />
+
+      <button type="submit" id="transferSubmitBtn"
+        style="width:100%; padding:12px; background:#1b5e3f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size: 14px;">
+        Xác nhận chuyển tiền
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: Cài đặt / Đổi mã PIN giao dịch                         -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" style="max-width: 380px;">
+    <button type="button" class="close" style="float: right; background: none; border: none; font-size: 20px; cursor: pointer;">×</button>
+    <div style="font-size: 22px; font-family: 'Playfair Display', serif; margin-bottom: 4px; color: var(--ink);">Mã PIN giao dịch</div>
+    <p style="margin: 0 0 18px; font-size: 13px; color: #66756d;">
+      Mã PIN 6 số dùng để xác nhận mỗi lần chuyển tiền, tách biệt với mật khẩu đăng nhập.
+      Nếu đây là lần đầu, bỏ trống ô "Mã PIN hiện tại".
+    </p>
+
+    <form id="setPinForm">
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Mã PIN hiện tại (nếu có)</label>
+      <input type="password" id="currentPinInput" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="••••••"
+        style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; letter-spacing: 4px;" />
+
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Mã PIN mới (6 số)</label>
+      <input type="password" id="newPinInput" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="••••••"
+        style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; letter-spacing: 4px;" />
+
+      <label style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Xác nhận mã PIN mới</label>
+      <input type="password" id="newPinConfirmInput" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="••••••"
+        style="width:100%; padding:10px; margin-bottom:18px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; letter-spacing: 4px;" />
+
+      <button type="submit" id="setPinSubmitBtn"
+        style="width:100%; padding:12px; background:#1b5e3f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size: 14px;">
+        Lưu mã PIN
+      </button>
+    </form>
+  </div>
+</div>

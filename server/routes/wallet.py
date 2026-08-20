@@ -167,13 +167,79 @@ def get_my_wallet():
         return json_res(w)
 
 
-# 3b. Lấy lịch sử giao dịch của ví cá nhân đang đăng nhập (kèm tên người
-#     đối ứng nếu là giao dịch chuyển tiền nội bộ)
+# 3b. Lấy lịch sử giao dịch của ví cá nhân - hỗ trợ tìm kiếm, lọc theo
+#     loại giao dịch, khoảng ngày, và phân trang (limit/offset)
 @wallet_bp.get("/api/wallets/me/transactions")
 @authenticate
 def get_my_wallet_transactions():
     user_id = request.user["sub"]
-    limit = min(int(request.args.get("limit", 20)), 100)
+    limit = min(int(request.args.get("limit", 15)), 100)
+    offset = max(int(request.args.get("offset", 0)), 0)
+    kind = request.args.get("kind")
+    date_from = request.args.get("from")
+    date_to = request.args.get("to")
+    q = (request.args.get("q") or "").strip()
+
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM wallets WHERE user_id = %s", [user_id])
+        w = cur.fetchone()
+        if not w:
+            return json_res({"items": [], "total": 0})
+
+        conditions = ["wt.wallet_id = %s"]
+        params = [w["id"]]
+
+        if kind and kind != "all":
+            conditions.append("wt.kind = %s")
+            params.append(kind)
+        if date_from:
+            conditions.append("wt.created_at::date >= %s")
+            params.append(date_from)
+        if date_to:
+            conditions.append("wt.created_at::date <= %s")
+            params.append(date_to)
+        if q:
+            conditions.append("(wt.note ILIKE %s OR cu.full_name ILIKE %s OR wt.id::text ILIKE %s)")
+            like = f"%{q}%"
+            params.extend([like, like, like])
+
+        where_clause = " AND ".join(conditions)
+
+        cur.execute(
+            f"""
+            SELECT COUNT(*) AS total
+            FROM wallet_transactions wt
+            LEFT JOIN users cu ON cu.id = wt.counterparty_user_id
+            WHERE {where_clause}
+            """,
+            params,
+        )
+        total = cur.fetchone()["total"]
+
+        cur.execute(
+            f"""
+            SELECT wt.id, wt.kind, wt.coin_amount, wt.balance_after, wt.note, wt.created_at,
+                   cu.full_name AS counterparty_name
+            FROM wallet_transactions wt
+            LEFT JOIN users cu ON cu.id = wt.counterparty_user_id
+            WHERE {where_clause}
+            ORDER BY wt.created_at DESC
+            LIMIT %s OFFSET %s
+            """,
+            params + [limit, offset],
+        )
+        items = cur.fetchall()
+
+    return json_res({"items": items, "total": total})
+
+
+# 3c. Dữ liệu biểu đồ dòng tiền vào/ra theo từng ngày (dùng generate_series
+#     để đủ mốc ngày kể cả khi không có giao dịch, tránh biểu đồ bị đứt quãng)
+@wallet_bp.get("/api/wallets/me/chart")
+@authenticate
+def get_my_wallet_chart():
+    user_id = request.user["sub"]
+    days = min(int(request.args.get("days", 30)), 90)
 
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute("SELECT id FROM wallets WHERE user_id = %s", [user_id])
@@ -183,15 +249,17 @@ def get_my_wallet_transactions():
 
         cur.execute(
             """
-            SELECT wt.id, wt.kind, wt.coin_amount, wt.balance_after, wt.note, wt.created_at,
-                   cu.full_name AS counterparty_name
-            FROM wallet_transactions wt
-            LEFT JOIN users cu ON cu.id = wt.counterparty_user_id
-            WHERE wt.wallet_id = %s
-            ORDER BY wt.created_at DESC
-            LIMIT %s
+            SELECT
+              d::date AS date,
+              COALESCE(SUM(CASE WHEN wt.coin_amount > 0 THEN wt.coin_amount ELSE 0 END), 0) AS total_in,
+              COALESCE(SUM(CASE WHEN wt.coin_amount < 0 THEN ABS(wt.coin_amount) ELSE 0 END), 0) AS total_out
+            FROM generate_series(CURRENT_DATE - (%s || ' days')::interval, CURRENT_DATE, '1 day') AS d
+            LEFT JOIN wallet_transactions wt
+              ON wt.wallet_id = %s AND wt.created_at::date = d::date
+            GROUP BY d
+            ORDER BY d
             """,
-            [w["id"], limit],
+            [days - 1, w["id"]],
         )
         return json_res(cur.fetchall())
 
